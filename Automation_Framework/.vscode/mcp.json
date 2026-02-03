@@ -1,0 +1,20 @@
+{
+	"servers": {
+		"playwright": {
+			"type": "stdio",
+			"command": ".venv/bin/python",
+			"args": [
+				"-m",
+				"Automation_Framework.mcp_server.playwright_server",
+				"--port",
+				"8765",
+				"--headless"
+			],
+			"cwd": "${workspaceFolder}",
+			"env": {
+				"PYTHONPATH": "${workspaceFolder}"
+			}
+		}
+	},
+	"inputs": []
+}

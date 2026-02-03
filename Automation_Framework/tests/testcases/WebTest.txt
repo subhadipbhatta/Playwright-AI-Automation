@@ -1,0 +1,19 @@
+URL: https://parabank.parasoft.com/parabank/register.htm
+
+1. Navigate to the URL
+2. Fill up the form based on the required details. The data can be random and generalized.
+3. Provide a user name and password
+4. Click on the register button
+    Print the user name and password on the report
+5. Click open a new account and check a new account number is created
+6. Click on the acocunt number to check if there are any deposits or funcds transfer. 
+    Capture the amount and print on the log
+7. CLick on Transfer Funds from the left nav bar
+8. Transfer $2000 from the first account to the second account.
+    If the dropdown next to "to account #" is not clickable, please hard click on it and search for the dropdown option on the screen. 
+    Post that, select any value other than the first item in the drop down and proceed.
+9. Click on "Accounts Overview"
+10. Click on the newly created account link
+11. Check the recently completed transfer of "$2000" appears on the screen
+    If it does, pass the test case and print the amount. If not, please fail the test case and print the amount
+

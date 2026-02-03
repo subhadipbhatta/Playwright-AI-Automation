@@ -1,0 +1,82 @@
+
+## Test Case 1
+
+
+| **Step** | **Action** | **Expected Result** |
+|----------|------------|---------------------|
+| 1 | Open browser and navigate to https://the-internet.herokuapp.com/ | Homepage loads successfully |
+| 2 | Click on "Dynamic Content" link | Dynamic Content page opens |
+| 3 | Observe the 3 rows of content (avatar images and text) | Page displays 3 rows with images and text |
+| 4 | Note down or take screenshot of Row 1 avatar image and text | Current content is documented |
+| 5 | Refresh the page (Press F5 or click browser refresh button) | Page reloads |
+| 6 | Observe Row 1 avatar image and text again | Avatar image and text are DIFFERENT from step 4 |
+| 7 | Refresh the page again | Page reloads |
+| 8 | Observe all 3 rows | All images and text change again (different from previous) |
+
+**Expected Result:** ✅ Content (images and text) changes randomly on each page refresh
+
+
+## Test Case 2
+| **Step** | **Action** | **Expected Result** |
+|----------|------------|---------------------|
+| 1 | Open browser and navigate to https://the-internet.herokuapp.com/ | Homepage loads successfully |
+| 2 | Click on "Dynamic Content" link | Dynamic Content page opens |
+| 3 | Observe the 3 rows of content (avatar images and text) | Page displays 3 rows with images and text |
+| 4 | Note down or take screenshot of Row 1 avatar image and text | Current content is documented |
+| 5 | Refresh the page (Press F5 or click browser refresh button) | Page reloads |
+| 6 | Observe Row 1 avatar image and text again | Avatar image and text are DIFFERENT from step 4 |
+| 7 | Refresh the page again | Page reloads |
+| 8 | Observe all 3 rows | All images and text change again (different from previous) |
+
+**Expected Result:** ✅ Content (images and text) changes randomly on each page refresh
+
+
+## Test Case 3
+| **Step** | **Action** | **Expected Result** |
+|----------|------------|---------------------|
+| 1 | Navigate to https://the-internet.herokuapp.com/ | Homepage loads |
+| 2 | Click on "Dynamic Loading" link | Dynamic Loading page opens |
+| 3 | Click on "Example 2: Element rendered after the fact" | Example 2 page opens |
+| 4 | Check if "Hello World!" text is visible on the page | Text "Hello World!" is NOT visible |
+| 5 | Click the "Start" button | Loading bar appears with text "Loading..." |
+| 6 | Wait for loading to complete (approximately 5 seconds) | Loading bar disappears |
+| 7 | Check the page for "Hello World!" text | Text "Hello World!" is NOW visible on the page |
+
+**Expected Result:** ✅ "Hello World!" text appears after loading completes
+
+
+## Test Case 4
+| **Step** | **Action** | **Expected Result** |
+|----------|------------|---------------------|
+| **SECTION 1: REMOVE CHECKBOX** |
+| 1 | Navigate to https://the-internet.herokuapp.com/dynamic_controls | Dynamic Controls page opens successfully |
+| 2 | Locate the first section with the checkbox | Checkbox is visible (unchecked state) |
+| 3 | **DO NOT check the checkbox** - Leave it unchecked | Checkbox remains in unchecked state |
+| 4 | Verify "Remove" button is displayed | "Remove" button is visible below the checkbox |
+| 5 | Click the "Remove" button | Loading bar appears with text "Loading..." |
+| 6 | Wait for loading to complete (approximately 5 seconds) | Loading bar disappears |
+| 7 | Verify message "It's gone!" is displayed | Message "It's gone!" appears on the page |
+| 8 | Verify checkbox has been removed from the page | Checkbox is NO LONGER visible/present |
+| 9 | Verify button text has changed | Button now displays "Add" instead of "Remove" |
+| 10 | **[VALIDATION]** Confirm ADD button appeared after waiting | ✅ Test step PASSES - "Add" button is now visible |
+| **SECTION 2: ENABLE TEXT INPUT** |
+| 11 | Scroll down to the second section (Enable/Disable section) | Input text field and "Enable" button are visible |
+| 12 | Observe the text input field appearance | Input field appears grayed out/disabled |
+| 13 | Verify the text input field is in disabled state | Field is disabled (cannot click or type in it) |
+| 14 | Click the "Enable" button | Loading bar appears with text "Loading..." |
+| 15 | Wait for loading to complete (approximately 5 seconds) | Loading bar disappears |
+| 16 | Verify message "It's enabled!" is displayed | Message "It's enabled!" appears on the page |
+| 17 | Verify button text has changed | Button now displays "Disable" instead of "Enable" |
+| 18 | Verify the text input field is now enabled | Input field is no longer grayed out; cursor appears active |
+| 19 | Click inside the text input field | Field is focused and cursor blinks inside the field |
+| 20 | Type the text: **"Test Successful"** | Text "Test Successful" appears in the input field as typed |
+| 21 | **[FINAL VALIDATION]** Verify text is displayed in the field | ✅ Input field displays "Test Successful" |
+
+### Expected Results Summary
+
+| **Section** | **Expected Outcome** |
+|-------------|---------------------|
+| **Remove Section** | ✅ Checkbox removed without being checked<br>✅ "It's gone!" message appears<br>✅ "Add" button appears after waiting |
+| **Enable Section** | ✅ Text field is initially disabled<br>✅ "It's enabled!" message appears<br>✅ Text field accepts input "Test Successful" |
+
+**Overall Expected Result:** ✅ Complete workflow executes successfully - checkbox removed and text input enabled

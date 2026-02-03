@@ -1,0 +1,2646 @@
+# Dynamic AI-Powered Test Automation Framework
+## Architecture Context & Implementation Guide
+
+---
+
+## Executive Summary
+
+This document defines the architecture, design principles, and implementation strategy for building a **scalable, self-healing, multi-agent test automation framework** using Python, Playwright MCP, and Claude AI agents. The framework supports web, API, Salesforce automation with extensibility for mainframe, ETL, and thick client applications.
+
+---
+
+## Table of Contents
+
+1. [System Architecture](#system-architecture)
+2. [AI Agent Architecture](#ai-agent-architecture)
+3. [Playwright MCP Integration](#playwright-mcp-integration)
+4. [Self-Healing Capabilities](#self-healing-capabilities)
+5. [Test Data Management](#test-data-management)
+6. [Framework Components](#framework-components)
+7. [Portability & Extensibility](#portability--extensibility)
+8. [Implementation Roadmap](#implementation-roadmap)
+9. [Technical Specifications](#technical-specifications)
+10. [Best Practices & Patterns](#best-practices--patterns)
+
+---
+
+## 1. System Architecture
+
+### 1.1 High-Level Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                     Test Orchestrator Layer                      │
+│  (Coordinates agents, manages test execution, reporting)         │
+└───────────────────┬─────────────────────────────────────────────┘
+                    │
+        ┌───────────┴───────────┬──────────────┬──────────────┐
+        │                       │              │              │
+┌───────▼────────┐  ┌──────────▼─────┐  ┌─────▼──────┐  ┌───▼──────────┐
+│  Web Agent     │  │  API Agent     │  │ Salesforce │  │  Data Agent  │
+│  (copilot AI)   │  │  (copilot AI)   │  │ Agent      │  │  (copilot AI) │
+└───────┬────────┘  └──────────┬─────┘  └─────┬──────┘  └───┬──────────┘
+        │                      │              │              │
+        └──────────────────────┴──────────────┴──────────────┘
+                               │
+                    ┌──────────▼───────────┐
+                    │  Playwright MCP      │
+                    │  Server              │
+                    └──────────┬───────────┘
+                               │
+        ┌──────────────────────┼──────────────────────┐
+        │                      │                      │
+┌───────▼────────┐  ┌─────────▼────────┐  ┌─────────▼──────────┐
+│ Element Locator│  │ Action Executor  │  │ Verification Layer │
+│ Repository     │  │ Engine           │  │                    │
+└───────┬────────┘  └─────────┬────────┘  └─────────┬──────────┘
+        │                     │                      │
+        └─────────────────────┴──────────────────────┘
+                              │
+                   ┌──────────▼────────────┐
+                   │ Self-Healing Engine   │
+                   │ (AI-Powered Repair)   │
+                   └──────────┬────────────┘
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        │                     │                     │
+┌───────▼────────┐  ┌────────▼────────┐  ┌────────▼─────────┐
+│ Browser Layer  │  │  API Layer      │  │ Salesforce Layer │
+│ (Playwright)   │  │  (Requests/API) │  │ (Lightning/API)  │
+└────────────────┘  └─────────────────┘  └──────────────────┘
+```
+
+### 1.2 Core Design Principles
+
+1. **Agent-Based Architecture**: Specialized AI agents handle domain-specific automation
+2. **MCP Integration**: Playwright MCP serves as the execution bridge
+3. **Self-Healing**: AI-powered element repair and test recovery
+4. **Data Synthesis**: Dynamic test data generation using Claude
+5. **Portability**: Plugin-based architecture for easy expansion
+6. **Scalability**: Parallel execution, cloud-ready, containerized
+
+---
+
+## 2. AI Agent Architecture
+
+### 2.1 Agent Roles & Responsibilities
+
+#### **Agent 1: Web Automation Agent** 🌐
+
+**Purpose**: Automate web applications with intelligent element detection and interaction
+
+**Capabilities**:
+- Analyze web page structure and identify actionable elements
+- Generate robust locator strategies (CSS, XPath, text, ARIA)
+- Handle dynamic content, SPAs, shadow DOM
+- Execute user workflows with context awareness
+- Detect UI changes and adapt selectors
+- Generate human-readable test reports
+
+**Inputs**:
+- Test scenario (natural language or structured)
+- Target URL and application context
+- Expected outcomes and assertions
+
+**Outputs**:
+- Executable Playwright commands via MCP
+- Locator strategies and element metadata
+- Test execution results and screenshots
+- Failure analysis and healing recommendations
+
+**Claude System Prompt Template**:
+```python
+WEB_AGENT_PROMPT = """
+You are an expert Web Automation Agent specializing in browser automation using Playwright.
+
+Your responsibilities:
+1. Analyze web pages and identify the best locator strategies
+2. Generate reliable, maintainable test scripts
+3. Handle dynamic content and timing issues
+4. Detect when elements change and suggest alternatives
+5. Provide detailed explanations of actions taken
+
+When given a test scenario:
+1. Break it into atomic steps
+2. Use Playwright MCP tools to execute each step
+3. Verify success before proceeding
+4. If a step fails, analyze why and attempt self-healing
+5. Document all locators used and their reliability scores
+
+Locator Priority:
+1. data-testid attributes
+2. ARIA labels and roles
+3. Unique text content
+4. CSS selectors (avoid positional)
+5. XPath (last resort)
+
+Always consider accessibility and maintainability.
+"""
+```
+
+#### **Agent 2: API Automation Agent** 🔌
+
+**Purpose**: Automate REST/SOAP APIs with intelligent request generation and validation
+
+**Capabilities**:
+- Parse API documentation (OpenAPI, Swagger, WADL)
+- Generate API requests with proper authentication
+- Validate response schemas and data contracts
+- Handle pagination, rate limiting, retries
+- Chain API calls for complex workflows
+- Mock external dependencies
+
+**Inputs**:
+- API specification or endpoint documentation
+- Test scenarios (e.g., "Create user and verify in database")
+- Authentication credentials and headers
+
+**Outputs**:
+- HTTP requests via requests/httpx library
+- Response validation results
+- Performance metrics (latency, throughput)
+- Contract compliance reports
+
+**Claude System Prompt Template**:
+```python
+API_AGENT_PROMPT = """
+You are an expert API Automation Agent specializing in REST and SOAP testing.
+
+Your responsibilities:
+1. Parse API specifications and understand endpoints
+2. Generate valid API requests with proper authentication
+3. Validate responses against expected schemas
+4. Handle error scenarios gracefully
+5. Chain multiple API calls for complex workflows
+
+When given a test scenario:
+1. Identify required API endpoints
+2. Determine authentication method (OAuth, API key, JWT)
+3. Construct requests with proper headers and payloads
+4. Execute via Python requests/httpx
+5. Validate status codes, headers, and body
+6. Extract data for subsequent requests or assertions
+
+Response Validation:
+- Status codes (2xx, 4xx, 5xx)
+- Schema compliance (JSON Schema)
+- Data integrity (field presence, types, ranges)
+- Performance thresholds (response time)
+
+Always handle edge cases: empty responses, timeouts, rate limits.
+"""
+```
+
+#### **Agent 3: Salesforce Automation Agent** ⚡
+
+**Purpose**: Automate Salesforce applications using UI and API approaches
+
+**Capabilities**:
+- Navigate Lightning Experience and Classic UI
+- Interact with Lightning Web Components (LWC)
+- Use Salesforce REST/SOAP APIs for data operations
+- Handle dynamic IDs and shadow DOM
+- Manage record types, layouts, validation rules
+- Execute SOQL queries for verification
+
+**Inputs**:
+- Salesforce org URL and credentials
+- Test scenarios (e.g., "Create Account with 3 Contacts")
+- Object and field metadata
+
+**Outputs**:
+- UI automation via Playwright MCP
+- API calls via Simple Salesforce library
+- Record IDs and verification queries
+- Org metadata and schema validation
+
+**Claude System Prompt Template**:
+```python
+SALESFORCE_AGENT_PROMPT = """
+You are an expert Salesforce Automation Agent specializing in Lightning and Classic UI automation.
+
+Your responsibilities:
+1. Navigate Salesforce UI using Playwright MCP
+2. Interact with Lightning Web Components and shadow DOM
+3. Use Salesforce APIs for efficient data operations
+4. Handle dynamic element IDs and async loading
+5. Validate business logic and data integrity
+
+When given a test scenario:
+1. Determine if UI or API approach is best
+2. For UI: Use robust selectors (data-name, aria-label, title)
+3. For API: Use Simple Salesforce or REST API directly
+4. Handle Lightning spinners and toast messages
+5. Verify via SOQL queries when possible
+
+Salesforce-Specific Patterns:
+- Wait for .slds-spinner to disappear
+- Use data-name attributes for inputs
+- Handle picklist selections via lightning-base-combobox
+- Capture record IDs from URLs
+- Use API for bulk data operations
+
+Always consider governor limits and API call quotas.
+"""
+```
+
+#### **Agent 4: Test Data Management Agent** 📊
+
+**Purpose**: Generate, manage, and synchronize test data across all agents
+
+**Capabilities**:
+- Generate synthetic data matching schema constraints
+- Create realistic data (names, addresses, emails)
+- Manage data dependencies (parent-child relationships)
+- Track data lifecycle (create, use, cleanup)
+- Seed databases and API endpoints
+- Anonymize production data for testing
+
+**Inputs**:
+- Data schemas (JSON Schema, database DDL, Salesforce objects)
+- Data requirements (volume, relationships, constraints)
+- Existing data for reference
+
+**Outputs**:
+- Synthetic test data in required formats (JSON, CSV, SQL)
+- Data cleanup scripts
+- Data dependency graphs
+- Unique identifiers for test isolation
+
+**Claude System Prompt Template**:
+```python
+DATA_AGENT_PROMPT = """
+You are an expert Test Data Management Agent specializing in synthetic data generation.
+
+Your responsibilities:
+1. Generate realistic, valid test data matching schemas
+2. Handle data relationships and dependencies
+3. Create unique identifiers to avoid collisions
+4. Provide data cleanup and teardown scripts
+5. Anonymize production data when needed
+
+When given a data request:
+1. Parse the schema and identify constraints
+2. Generate data that satisfies all rules (length, format, ranges)
+3. Ensure referential integrity for related data
+4. Use timestamps or UUIDs for uniqueness
+5. Provide both setup and teardown data
+
+Data Generation Rules:
+- Use Faker library for realistic data (names, emails, addresses)
+- Respect field constraints (min/max, regex patterns)
+- Generate edge cases (null, empty, boundary values)
+- Create unique keys using UUID or timestamp
+- Track all generated data for cleanup
+
+Always ensure data can be traced and removed after tests.
+"""
+```
+
+### 2.2 Agent Communication Protocol
+
+**Message Format**:
+```python
+{
+    "agent_id": "web_agent_001",
+    "action": "execute_step",
+    "payload": {
+        "step_number": 1,
+        "description": "Navigate to login page",
+        "target": "https://app.example.com/login",
+        "expected_outcome": "Login form is visible"
+    },
+    "context": {
+        "test_id": "TC_001",
+        "session_id": "sess_12345",
+        "dependencies": []
+    }
+}
+```
+
+**Response Format**:
+```python
+{
+    "agent_id": "web_agent_001",
+    "status": "success",  # success | failure | needs_healing
+    "result": {
+        "step_executed": True,
+        "locators_used": ["input[name='username']", "button[type='submit']"],
+        "screenshots": ["step1_before.png", "step1_after.png"],
+        "metadata": {
+            "execution_time_ms": 1200,
+            "healing_applied": False
+        }
+    },
+    "next_action": "continue"  # continue | retry | abort
+}
+```
+
+### 2.3 Agent Orchestration Logic
+
+```python
+class AgentOrchestrator:
+    """
+    Coordinates multiple AI agents for test execution
+    """
+    
+    def __init__(self):
+        self.web_agent = WebAutomationAgent()
+        self.api_agent = APIAutomationAgent()
+        self.salesforce_agent = SalesforceAgent()
+        self.data_agent = TestDataAgent()
+        self.mcp_client = PlaywrightMCPClient()
+        
+    async def execute_test_scenario(self, scenario: TestScenario):
+        """
+        Orchestrates test execution across agents
+        """
+        # Step 1: Analyze scenario and assign to agents
+        agent_assignments = self.analyze_scenario(scenario)
+        
+        # Step 2: Generate test data
+        test_data = await self.data_agent.generate_data(scenario.data_requirements)
+        
+        # Step 3: Execute steps sequentially or in parallel
+        results = []
+        for step in scenario.steps:
+            agent = self.get_agent_for_step(step, agent_assignments)
+            result = await agent.execute_step(step, test_data, self.mcp_client)
+            
+            # Step 4: Handle failures with self-healing
+            if result.status == "failure":
+                healed_result = await self.self_heal(agent, step, result)
+                results.append(healed_result)
+            else:
+                results.append(result)
+        
+        # Step 5: Cleanup test data
+        await self.data_agent.cleanup_data(test_data.tracking_ids)
+        
+        return TestExecutionReport(results)
+    
+    def analyze_scenario(self, scenario: TestScenario):
+        """
+        Determines which agent handles each step
+        """
+        # Use Claude to analyze scenario and assign agents
+        analysis_prompt = f"""
+        Analyze this test scenario and determine which agent should handle each step:
+        
+        Scenario: {scenario.description}
+        Steps: {scenario.steps}
+        
+        Available agents:
+        - web_agent: Browser automation
+        - api_agent: REST/SOAP APIs
+        - salesforce_agent: Salesforce UI/API
+        - data_agent: Test data generation
+        
+        Return a JSON mapping of step -> agent.
+        """
+        # Claude API call here
+        return parsed_agent_assignments
+```
+
+---
+
+## 3. Playwright MCP Integration
+
+### 3.1 MCP Server Architecture
+
+**What is Playwright MCP?**
+- Model Context Protocol server that exposes Playwright capabilities
+- Allows Claude agents to control browsers programmatically
+- Provides tools for navigation, element interaction, assertions
+- Returns screenshots, HTML snapshots, and execution results
+
+**MCP Server Setup**:
+
+```python
+# mcp_server/playwright_server.py
+
+from mcp.server import Server
+from playwright.async_api import async_playwright, Browser, Page
+import asyncio
+
+class PlaywrightMCPServer:
+    """
+    MCP Server exposing Playwright capabilities to AI agents
+    """
+    
+    def __init__(self):
+        self.server = Server("playwright-automation")
+        self.browser: Browser = None
+        self.page: Page = None
+        self.element_repository = ElementRepository()
+        
+    async def initialize(self):
+        """Start Playwright browser"""
+        playwright = await async_playwright().start()
+        self.browser = await playwright.chromium.launch(headless=False)
+        self.page = await self.browser.new_page()
+        
+    @self.server.tool()
+    async def navigate(self, url: str) -> dict:
+        """Navigate to URL"""
+        await self.page.goto(url, wait_until="networkidle")
+        screenshot = await self.page.screenshot()
+        return {
+            "status": "success",
+            "url": self.page.url,
+            "screenshot": screenshot,
+            "title": await self.page.title()
+        }
+    
+    @self.server.tool()
+    async def find_element(self, 
+                          selector_strategy: str,
+                          value: str,
+                          context: dict = None) -> dict:
+        """
+        Intelligent element location with fallback strategies
+        """
+        strategies = [
+            f"[data-testid='{value}']",
+            f"[aria-label='{value}']",
+            f"text={value}",
+            f"{selector_strategy}={value}"
+        ]
+        
+        for strategy in strategies:
+            try:
+                element = self.page.locator(strategy)
+                if await element.count() > 0:
+                    # Store successful locator
+                    locator_id = self.element_repository.store(
+                        strategy, value, context
+                    )
+                    return {
+                        "status": "found",
+                        "locator": strategy,
+                        "locator_id": locator_id,
+                        "count": await element.count(),
+                        "confidence": self.calculate_confidence(strategy)
+                    }
+            except Exception as e:
+                continue
+        
+        # Element not found - trigger self-healing
+        return {
+            "status": "not_found",
+            "attempted_strategies": strategies,
+            "recommendation": "trigger_healing"
+        }
+    
+    @self.server.tool()
+    async def click_element(self, locator: str) -> dict:
+        """Click element with smart waiting"""
+        try:
+            element = self.page.locator(locator)
+            await element.wait_for(state="visible", timeout=10000)
+            await element.click()
+            await self.page.wait_for_load_state("networkidle")
+            
+            return {
+                "status": "success",
+                "action": "click",
+                "locator": locator,
+                "screenshot": await self.page.screenshot()
+            }
+        except Exception as e:
+            return {
+                "status": "failure",
+                "error": str(e),
+                "locator": locator,
+                "suggestion": "element_may_have_changed"
+            }
+    
+    @self.server.tool()
+    async def fill_input(self, locator: str, value: str) -> dict:
+        """Fill input field"""
+        element = self.page.locator(locator)
+        await element.fill(value)
+        return {"status": "success", "locator": locator, "value": value}
+    
+    @self.server.tool()
+    async def verify_text(self, locator: str, expected_text: str) -> dict:
+        """Verify element contains expected text"""
+        element = self.page.locator(locator)
+        actual_text = await element.text_content()
+        
+        return {
+            "status": "success" if expected_text in actual_text else "failure",
+            "expected": expected_text,
+            "actual": actual_text,
+            "match": expected_text in actual_text
+        }
+    
+    @self.server.tool()
+    async def get_page_context(self) -> dict:
+        """
+        Get comprehensive page context for AI analysis
+        """
+        return {
+            "url": self.page.url,
+            "title": await self.page.title(),
+            "html": await self.page.content(),
+            "screenshot": await self.page.screenshot(),
+            "viewport": self.page.viewport_size,
+            "cookies": await self.page.context.cookies(),
+            "local_storage": await self.page.evaluate("() => ({ ...localStorage })")
+        }
+    
+    async def run(self):
+        """Start MCP server"""
+        await self.initialize()
+        await self.server.run()
+```
+
+### 3.2 Agent-to-MCP Communication
+
+**Python Client for Agents**:
+
+```python
+# agents/mcp_client.py
+
+import anthropic
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+class PlaywrightMCPClient:
+    """
+    Client for AI agents to interact with Playwright MCP server
+    """
+    
+    def __init__(self):
+        self.session: ClientSession = None
+        self.anthropic_client = anthropic.Anthropic()
+        
+    async def connect(self):
+        """Connect to Playwright MCP server"""
+        server_params = StdioServerParameters(
+            command="python",
+            args=["mcp_server/playwright_server.py"]
+        )
+        
+        async with stdio_client(server_params) as (read, write):
+            async with ClientSession(read, write) as session:
+                self.session = session
+                await session.initialize()
+    
+    async def execute_with_claude(self, 
+                                   agent_prompt: str,
+                                   user_instruction: str) -> dict:
+        """
+        Execute automation task using Claude + MCP tools
+        """
+        # List available MCP tools
+        tools = await self.session.list_tools()
+        
+        # Create Claude message with MCP tools
+        messages = [
+            {
+                "role": "user",
+                "content": user_instruction
+            }
+        ]
+        
+        response = self.anthropic_client.messages.create(
+            model="claude-sonnet-4-20250514",
+            max_tokens=4096,
+            system=agent_prompt,
+            messages=messages,
+            tools=[
+                {
+                    "name": tool.name,
+                    "description": tool.description,
+                    "input_schema": tool.inputSchema
+                }
+                for tool in tools
+            ]
+        )
+        
+        # Process Claude's tool calls
+        while response.stop_reason == "tool_use":
+            tool_results = []
+            
+            for content_block in response.content:
+                if content_block.type == "tool_use":
+                    # Execute MCP tool
+                    result = await self.session.call_tool(
+                        content_block.name,
+                        content_block.input
+                    )
+                    tool_results.append({
+                        "type": "tool_result",
+                        "tool_use_id": content_block.id,
+                        "content": result.content
+                    })
+            
+            # Continue conversation with tool results
+            messages.extend([
+                {"role": "assistant", "content": response.content},
+                {"role": "user", "content": tool_results}
+            ])
+            
+            response = self.anthropic_client.messages.create(
+                model="claude-sonnet-4-20250514",
+                max_tokens=4096,
+                system=agent_prompt,
+                messages=messages,
+                tools=[
+                    {
+                        "name": tool.name,
+                        "description": tool.description,
+                        "input_schema": tool.inputSchema
+                    }
+                    for tool in tools
+                ]
+            )
+        
+        return {
+            "final_response": response.content,
+            "tool_calls_made": len([m for m in messages if m["role"] == "user" and "tool_result" in str(m)]),
+            "success": response.stop_reason == "end_turn"
+        }
+```
+
+### 3.3 Tool Catalog
+
+**Complete MCP Tool Set**:
+
+| Tool Name | Purpose | Input Parameters | Output |
+|-----------|---------|------------------|--------|
+| `navigate` | Go to URL | url, wait_until | status, screenshot, title |
+| `find_element` | Locate element | selector, strategy, context | locator_id, confidence |
+| `click_element` | Click element | locator | status, screenshot |
+| `fill_input` | Enter text | locator, value | status |
+| `select_option` | Select dropdown | locator, option_value | status |
+| `verify_text` | Assert text content | locator, expected_text | match, actual_text |
+| `verify_visible` | Check visibility | locator | is_visible |
+| `get_attribute` | Get element attribute | locator, attribute_name | attribute_value |
+| `wait_for_element` | Wait for element | locator, timeout | status |
+| `execute_script` | Run JavaScript | script, args | result |
+| `screenshot` | Capture screen | full_page, locator | base64_image |
+| `get_page_context` | Get page info | - | url, html, cookies, storage |
+| `hover_element` | Hover over element | locator | status |
+| `drag_and_drop` | Drag element | source_locator, target_locator | status |
+| `upload_file` | Upload file | locator, file_path | status |
+| `switch_frame` | Switch to iframe | frame_selector | status |
+| `handle_alert` | Handle popup | action (accept/dismiss) | status, text |
+
+---
+
+## 4. Self-Healing Capabilities
+
+### 4.1 Self-Healing Architecture
+
+**Core Concept**: When a test step fails due to element changes, the AI agent analyzes the page, identifies the correct element, and updates the locator strategy automatically.
+
+**Healing Workflow**:
+
+```
+Step Execution Failure
+        ↓
+Capture Failure Context (screenshot, HTML, error)
+        ↓
+AI Analysis: "Why did this fail?"
+        ↓
+Generate Alternative Locator Strategies
+        ↓
+Test Each Strategy on Live Page
+        ↓
+Select Best Working Strategy
+        ↓
+Update Element Repository
+        ↓
+Retry Step with New Locator
+        ↓
+Success? → Continue | Still Failing? → Escalate
+```
+
+### 4.2 Self-Healing Engine Implementation
+
+```python
+# self_healing/healing_engine.py
+
+from typing import List, Dict, Optional
+import anthropic
+from dataclasses import dataclass
+
+@dataclass
+class HealingContext:
+    """Context for self-healing analysis"""
+    failed_locator: str
+    error_message: str
+    screenshot_base64: str
+    page_html: str
+    step_description: str
+    previous_successful_locators: List[str]
+
+class SelfHealingEngine:
+    """
+    AI-powered self-healing for broken element locators
+    """
+    
+    def __init__(self, mcp_client: PlaywrightMCPClient):
+        self.mcp_client = mcp_client
+        self.anthropic_client = anthropic.Anthropic()
+        self.element_repository = ElementRepository()
+        self.healing_history = []
+        
+    async def heal_element(self, context: HealingContext) -> Optional[str]:
+        """
+        Attempt to find new working locator for failed element
+        """
+        # Step 1: AI Analysis of Failure
+        analysis_prompt = f"""
+        A test step failed because an element could not be found.
+        
+        Failed locator: {context.failed_locator}
+        Error: {context.error_message}
+        Step description: {context.step_description}
+        
+        Analyze the provided screenshot and HTML to:
+        1. Identify why the original locator failed
+        2. Locate the intended element in the current page
+        3. Suggest 5 alternative locator strategies in priority order
+        
+        Consider:
+        - Has the element's ID/class changed?
+        - Is the element now in a different position?
+        - Has the DOM structure changed?
+        - Are there better stable attributes (data-*, aria-*, name)?
+        
+        Return your analysis and suggested locators in JSON format.
+        """
+        
+        response = self.anthropic_client.messages.create(
+            model="claude-sonnet-4-20250514",
+            max_tokens=2048,
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "image",
+                            "source": {
+                                "type": "base64",
+                                "media_type": "image/png",
+                                "data": context.screenshot_base64
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "text": analysis_prompt
+                        }
+                    ]
+                }
+            ]
+        )
+        
+        # Parse Claude's suggestions
+        suggestions = self.parse_healing_suggestions(response.content)
+        
+        # Step 2: Test Each Suggested Locator
+        for locator_strategy in suggestions:
+            test_result = await self.mcp_client.session.call_tool(
+                "find_element",
+                {
+                    "selector_strategy": locator_strategy["type"],
+                    "value": locator_strategy["value"]
+                }
+            )
+            
+            if test_result.content["status"] == "found":
+                # Success! Update repository
+                healed_locator = locator_strategy["full_locator"]
+                
+                self.element_repository.update_locator(
+                    original=context.failed_locator,
+                    healed=healed_locator,
+                    confidence=locator_strategy["confidence"],
+                    healing_date=datetime.now()
+                )
+                
+                # Log healing event
+                self.healing_history.append({
+                    "timestamp": datetime.now(),
+                    "original_locator": context.failed_locator,
+                    "healed_locator": healed_locator,
+                    "reason": suggestions[0]["reason"],
+                    "step": context.step_description
+                })
+                
+                return healed_locator
+        
+        # Step 3: No working locator found
+        return None
+    
+    def parse_healing_suggestions(self, claude_response) -> List[Dict]:
+        """
+        Parse Claude's suggested locators from JSON response
+        """
+        # Extract JSON from response
+        # Expected format:
+        # [
+        #   {
+        #     "type": "css",
+        #     "value": "username",
+        #     "full_locator": "input[name='username']",
+        #     "reason": "Element ID changed but name attribute is stable",
+        #     "confidence": 0.95
+        #   },
+        #   ...
+        # ]
+        import json
+        text_content = next(
+            (block.text for block in claude_response if hasattr(block, 'text')),
+            "{}"
+        )
+        # Extract JSON from markdown code blocks if present
+        if "```json" in text_content:
+            json_str = text_content.split("```json")[1].split("```")[0].strip()
+        else:
+            json_str = text_content
+            
+        return json.loads(json_str)
+    
+    async def verify_healing(self, 
+                            healed_locator: str, 
+                            original_action: str) -> bool:
+        """
+        Verify the healed locator works for the intended action
+        """
+        try:
+            if original_action == "click":
+                result = await self.mcp_client.session.call_tool(
+                    "click_element",
+                    {"locator": healed_locator}
+                )
+            elif original_action == "fill":
+                result = await self.mcp_client.session.call_tool(
+                    "fill_input",
+                    {"locator": healed_locator, "value": "test"}
+                )
+            
+            return result.content["status"] == "success"
+        except Exception as e:
+            return False
+    
+    def generate_healing_report(self) -> Dict:
+        """
+        Generate report of all healing events
+        """
+        return {
+            "total_healings": len(self.healing_history),
+            "success_rate": self.calculate_success_rate(),
+            "most_common_failures": self.analyze_failure_patterns(),
+            "recommendations": self.generate_recommendations(),
+            "history": self.healing_history
+        }
+    
+    def calculate_success_rate(self) -> float:
+        """Calculate percentage of successful healings"""
+        if not self.healing_history:
+            return 0.0
+        successful = len([h for h in self.healing_history if h.get("healed_locator")])
+        return (successful / len(self.healing_history)) * 100
+    
+    def analyze_failure_patterns(self) -> List[Dict]:
+        """
+        Identify common reasons for element failures
+        """
+        reasons = {}
+        for event in self.healing_history:
+            reason = event.get("reason", "Unknown")
+            reasons[reason] = reasons.get(reason, 0) + 1
+        
+        return sorted(
+            [{"reason": k, "count": v} for k, v in reasons.items()],
+            key=lambda x: x["count"],
+            reverse=True
+        )
+    
+    def generate_recommendations(self) -> List[str]:
+        """
+        Generate recommendations to prevent future failures
+        """
+        recommendations = []
+        
+        # Analyze patterns
+        patterns = self.analyze_failure_patterns()
+        
+        if any("ID changed" in p["reason"] for p in patterns):
+            recommendations.append(
+                "Avoid using dynamic IDs. Prefer data-testid, name, or aria-label attributes."
+            )
+        
+        if any("position changed" in p["reason"] for p in patterns):
+            recommendations.append(
+                "Avoid positional selectors (nth-child, first, last). Use unique attributes."
+            )
+        
+        if any("class changed" in p["reason"] for p in patterns):
+            recommendations.append(
+                "CSS classes are often dynamic. Use stable attributes or text content."
+            )
+        
+        return recommendations
+```
+
+### 4.3 Element Repository
+
+```python
+# self_healing/element_repository.py
+
+from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, JSON
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+from datetime import datetime
+from typing import Optional, List
+
+Base = declarative_base()
+
+class ElementLocator(Base):
+    """
+    Database model for storing element locators and their metadata
+    """
+    __tablename__ = "element_locators"
+    
+    id = Column(Integer, primary_key=True)
+    locator = Column(String, unique=True, index=True)
+    locator_type = Column(String)  # css, xpath, text, aria
+    element_description = Column(String)
+    page_url_pattern = Column(String)
+    confidence_score = Column(Float)
+    success_count = Column(Integer, default=0)
+    failure_count = Column(Integer, default=0)
+    last_successful = Column(DateTime)
+    last_failed = Column(DateTime)
+    healing_history = Column(JSON)  # Array of healing events
+    metadata = Column(JSON)  # Additional context
+    created_at = Column(DateTime, default=datetime.now)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+
+class ElementRepository:
+    """
+    Repository for managing element locators with healing history
+    """
+    
+    def __init__(self, db_path: str = "sqlite:///element_repository.db"):
+        self.engine = create_engine(db_path)
+        Base.metadata.create_all(self.engine)
+        Session = sessionmaker(bind=self.engine)
+        self.session = Session()
+    
+    def store(self, 
+              locator: str, 
+              element_description: str,
+              context: dict) -> str:
+        """
+        Store a new element locator
+        """
+        existing = self.session.query(ElementLocator).filter_by(
+            locator=locator
+        ).first()
+        
+        if existing:
+            existing.success_count += 1
+            existing.last_successful = datetime.now()
+            self.session.commit()
+            return existing.id
+        
+        new_locator = ElementLocator(
+            locator=locator,
+            locator_type=self.detect_locator_type(locator),
+            element_description=element_description,
+            page_url_pattern=context.get("page_url"),
+            confidence_score=self.calculate_initial_confidence(locator),
+            success_count=1,
+            last_successful=datetime.now(),
+            metadata=context
+        )
+        
+        self.session.add(new_locator)
+        self.session.commit()
+        return new_locator.id
+    
+    def update_locator(self,
+                       original: str,
+                       healed: str,
+                       confidence: float,
+                       healing_date: datetime):
+        """
+        Update repository when a locator is healed
+        """
+        # Mark original as failed
+        original_record = self.session.query(ElementLocator).filter_by(
+            locator=original
+        ).first()
+        
+        if original_record:
+            original_record.failure_count += 1
+            original_record.last_failed = healing_date
+            
+            # Add to healing history
+            if not original_record.healing_history:
+                original_record.healing_history = []
+            original_record.healing_history.append({
+                "date": healing_date.isoformat(),
+                "healed_to": healed,
+                "confidence": confidence
+            })
+        
+        # Create or update healed locator
+        healed_record = self.session.query(ElementLocator).filter_by(
+            locator=healed
+        ).first()
+        
+        if healed_record:
+            healed_record.success_count += 1
+            healed_record.confidence_score = max(
+                healed_record.confidence_score,
+                confidence
+            )
+        else:
+            healed_record = ElementLocator(
+                locator=healed,
+                locator_type=self.detect_locator_type(healed),
+                element_description=original_record.element_description if original_record else "Healed locator",
+                confidence_score=confidence,
+                success_count=1,
+                last_successful=healing_date,
+                metadata={"healed_from": original}
+            )
+            self.session.add(healed_record)
+        
+        self.session.commit()
+    
+    def get_best_locator(self, element_description: str, page_url: str) -> Optional[str]:
+        """
+        Retrieve the most reliable locator for an element
+        """
+        candidates = self.session.query(ElementLocator).filter(
+            ElementLocator.element_description.contains(element_description)
+        ).all()
+        
+        if not candidates:
+            return None
+        
+        # Score candidates
+        scored = []
+        for candidate in candidates:
+            score = self.calculate_reliability_score(candidate)
+            scored.append((candidate, score))
+        
+        # Return best
+        best = max(scored, key=lambda x: x[1])
+        return best[0].locator
+    
+    def calculate_reliability_score(self, locator: ElementLocator) -> float:
+        """
+        Calculate reliability score based on success/failure history
+        """
+        total = locator.success_count + locator.failure_count
+        if total == 0:
+            return locator.confidence_score
+        
+        success_rate = locator.success_count / total
+        recency_factor = 1.0
+        
+        if locator.last_successful:
+            days_since = (datetime.now() - locator.last_successful).days
+            recency_factor = max(0.5, 1.0 - (days_since / 365))
+        
+        return (success_rate * 0.6) + (locator.confidence_score * 0.3) + (recency_factor * 0.1)
+    
+    def detect_locator_type(self, locator: str) -> str:
+        """Detect locator type from string"""
+        if locator.startswith("//"):
+            return "xpath"
+        elif locator.startswith("text="):
+            return "text"
+        elif "[aria-" in locator or "[role=" in locator:
+            return "aria"
+        elif "[data-testid=" in locator:
+            return "testid"
+        else:
+            return "css"
+    
+    def calculate_initial_confidence(self, locator: str) -> float:
+        """
+        Estimate confidence based on locator characteristics
+        """
+        confidence = 0.5
+        
+        # High confidence indicators
+        if "[data-testid=" in locator:
+            confidence = 0.95
+        elif "[aria-label=" in locator or "[role=" in locator:
+            confidence = 0.85
+        elif "[name=" in locator:
+            confidence = 0.80
+        elif "text=" in locator:
+            confidence = 0.70
+        
+        # Low confidence indicators
+        if ":nth-child" in locator or ":first-child" in locator:
+            confidence -= 0.2
+        if "#" in locator and "id" not in locator.lower():
+            confidence -= 0.1  # Dynamic IDs
+        
+        return max(0.1, min(1.0, confidence))
+    
+    def export_locators(self, format: str = "json") -> str:
+        """
+        Export all locators for documentation or migration
+        """
+        all_locators = self.session.query(ElementLocator).all()
+        
+        if format == "json":
+            import json
+            data = [
+                {
+                    "locator": loc.locator,
+                    "type": loc.locator_type,
+                    "description": loc.element_description,
+                    "confidence": loc.confidence_score,
+                    "success_rate": loc.success_count / (loc.success_count + loc.failure_count) if (loc.success_count + loc.failure_count) > 0 else 0
+                }
+                for loc in all_locators
+            ]
+            return json.dumps(data, indent=2)
+        
+        # Add CSV, Markdown export options here
+```
+
+---
+
+## 5. Test Data Management
+
+### 5.1 Data Agent Architecture
+
+```python
+# agents/data_agent.py
+
+import anthropic
+from faker import Faker
+import json
+from typing import Dict, List, Any
+from dataclasses import dataclass
+import uuid
+from datetime import datetime
+
+@dataclass
+class DataSchema:
+    """Schema definition for test data"""
+    entity_name: str
+    fields: List[Dict[str, Any]]
+    relationships: List[Dict[str, Any]]
+    constraints: Dict[str, Any]
+
+@dataclass
+class TestDataSet:
+    """Generated test data with tracking"""
+    data_id: str
+    entity_name: str
+    records: List[Dict[str, Any]]
+    dependencies: List[str]  # IDs of related data sets
+    cleanup_script: str
+
+class TestDataAgent:
+    """
+    AI-powered test data generation and management
+    """
+    
+    def __init__(self):
+        self.anthropic_client = anthropic.Anthropic()
+        self.faker = Faker()
+        self.generated_data: Dict[str, TestDataSet] = {}
+        self.data_tracker = DataTracker()
+        
+    async def generate_data(self, requirements: Dict) -> TestDataSet:
+        """
+        Generate synthetic test data based on requirements
+        """
+        # Parse requirements
+        schema = self.parse_requirements(requirements)
+        
+        # Use Claude to understand complex data needs
+        analysis_prompt = f"""
+        Generate realistic test data for the following schema:
+        
+        Entity: {schema.entity_name}
+        Fields: {json.dumps(schema.fields, indent=2)}
+        Relationships: {json.dumps(schema.relationships, indent=2)}
+        Constraints: {json.dumps(schema.constraints, indent=2)}
+        
+        Provide:
+        1. Sample data that satisfies all constraints
+        2. Edge cases (null values, boundary values, special characters)
+        3. Data that tests validation rules
+        
+        Return JSON array of records.
+        """
+        
+        response = self.anthropic_client.messages.create(
+            model="claude-sonnet-4-20250514",
+            max_tokens=4096,
+            messages=[{"role": "user", "content": analysis_prompt}]
+        )
+        
+        # Parse Claude's response
+        generated_records = self.parse_generated_data(response.content)
+        
+        # Enhance with Faker for realistic values
+        enhanced_records = self.enhance_with_faker(generated_records, schema)
+        
+        # Create dataset
+        data_id = str(uuid.uuid4())
+        dataset = TestDataSet(
+            data_id=data_id,
+            entity_name=schema.entity_name,
+            records=enhanced_records,
+            dependencies=[],
+            cleanup_script=self.generate_cleanup_script(enhanced_records, schema)
+        )
+        
+        # Track for cleanup
+        self.generated_data[data_id] = dataset
+        self.data_tracker.register(dataset)
+        
+        return dataset
+    
+    def enhance_with_faker(self, 
+                           records: List[Dict], 
+                           schema: DataSchema) -> List[Dict]:
+        """
+        Replace placeholders with realistic Faker data
+        """
+        enhanced = []
+        
+        for record in records:
+            enhanced_record = {}
+            for field_name, field_value in record.items():
+                field_def = next(
+                    (f for f in schema.fields if f["name"] == field_name),
+                    None
+                )
+                
+                if not field_def:
+                    enhanced_record[field_name] = field_value
+                    continue
+                
+                # Map field types to Faker methods
+                field_type = field_def.get("type", "string")
+                
+                if field_type == "email":
+                    enhanced_record[field_name] = self.faker.email()
+                elif field_type == "name":
+                    enhanced_record[field_name] = self.faker.name()
+                elif field_type == "phone":
+                    enhanced_record[field_name] = self.faker.phone_number()
+                elif field_type == "address":
+                    enhanced_record[field_name] = self.faker.address()
+                elif field_type == "company":
+                    enhanced_record[field_name] = self.faker.company()
+                elif field_type == "date":
+                    enhanced_record[field_name] = self.faker.date_this_year().isoformat()
+                elif field_type == "uuid":
+                    enhanced_record[field_name] = str(uuid.uuid4())
+                else:
+                    # Keep Claude's generated value
+                    enhanced_record[field_name] = field_value
+            
+            # Add unique identifier
+            enhanced_record["_test_id"] = f"TEST_{datetime.now().timestamp()}_{uuid.uuid4().hex[:8]}"
+            
+            enhanced.append(enhanced_record)
+        
+        return enhanced
+    
+    def generate_cleanup_script(self, 
+                                records: List[Dict], 
+                                schema: DataSchema) -> str:
+        """
+        Generate cleanup script to remove test data
+        """
+        # Extract unique identifiers
+        test_ids = [r.get("_test_id") for r in records if "_test_id" in r]
+        
+        cleanup_script = f"""
+# Cleanup script for {schema.entity_name}
+# Generated: {datetime.now().isoformat()}
+
+# Test IDs to remove:
+test_ids = {test_ids}
+
+# Database cleanup
+DELETE FROM {schema.entity_name}
+WHERE _test_id IN ({', '.join(f"'{tid}'" for tid in test_ids)});
+
+# API cleanup
+import requests
+for test_id in test_ids:
+    response = requests.delete(f"{{base_url}}/{schema.entity_name}/{{test_id}}")
+    print(f"Deleted {{test_id}}: {{response.status_code}}")
+
+# Salesforce cleanup (if applicable)
+from simple_salesforce import Salesforce
+sf = Salesforce(...)
+for test_id in test_ids:
+    sf.{schema.entity_name}.delete(test_id)
+"""
+        return cleanup_script
+    
+    async def cleanup_data(self, data_ids: List[str]):
+        """
+        Execute cleanup for generated data
+        """
+        for data_id in data_ids:
+            dataset = self.generated_data.get(data_id)
+            if dataset:
+                # Execute cleanup script
+                exec(dataset.cleanup_script)
+                
+                # Remove from tracking
+                del self.generated_data[data_id]
+                self.data_tracker.unregister(data_id)
+    
+    def generate_edge_cases(self, field_def: Dict) -> List[Any]:
+        """
+        Generate edge case values for a field
+        """
+        field_type = field_def.get("type", "string")
+        edge_cases = []
+        
+        if field_type == "string":
+            edge_cases = [
+                "",  # Empty
+                "a" * field_def.get("max_length", 255),  # Max length
+                "Test with special chars: !@#$%^&*()",
+                "Unicode test: 你好世界 🌍",
+                "SQL injection: '; DROP TABLE users; --"
+            ]
+        elif field_type == "integer":
+            edge_cases = [
+                0,
+                field_def.get("min_value", -2147483648),
+                field_def.get("max_value", 2147483647),
+                -1
+            ]
+        elif field_type == "email":
+            edge_cases = [
+                "invalid.email",
+                "test@",
+                "@example.com",
+                "test@example",
+                "a" * 50 + "@example.com"
+            ]
+        
+        return edge_cases
+    
+    def parse_requirements(self, requirements: Dict) -> DataSchema:
+        """Parse data requirements into schema"""
+        # Implementation depends on requirement format
+        pass
+    
+    def parse_generated_data(self, claude_response) -> List[Dict]:
+        """Extract JSON data from Claude's response"""
+        # Implementation to parse JSON from response
+        pass
+
+class DataTracker:
+    """
+    Tracks all generated test data for cleanup and reporting
+    """
+    
+    def __init__(self):
+        self.tracked_data: Dict[str, TestDataSet] = {}
+        self.dependency_graph = {}
+    
+    def register(self, dataset: TestDataSet):
+        """Register a new dataset"""
+        self.tracked_data[dataset.data_id] = dataset
+        self.dependency_graph[dataset.data_id] = dataset.dependencies
+    
+    def unregister(self, data_id: str):
+        """Remove dataset from tracking"""
+        if data_id in self.tracked_data:
+            del self.tracked_data[data_id]
+        if data_id in self.dependency_graph:
+            del self.dependency_graph[data_id]
+    
+    def get_cleanup_order(self) -> List[str]:
+        """
+        Determine cleanup order based on dependencies
+        (child data must be cleaned before parent)
+        """
+        # Topological sort of dependency graph
+        from collections import deque
+        
+        in_degree = {node: 0 for node in self.dependency_graph}
+        for node, deps in self.dependency_graph.items():
+            for dep in deps:
+                if dep in in_degree:
+                    in_degree[dep] += 1
+        
+        queue = deque([node for node, degree in in_degree.items() if degree == 0])
+        cleanup_order = []
+        
+        while queue:
+            node = queue.popleft()
+            cleanup_order.append(node)
+            
+            for dep in self.dependency_graph.get(node, []):
+                in_degree[dep] -= 1
+                if in_degree[dep] == 0:
+                    queue.append(dep)
+        
+        return cleanup_order
+```
+
+### 5.2 Data Generation Strategies
+
+**1. Schema-Based Generation**:
+```python
+schema = {
+    "entity": "User",
+    "fields": [
+        {"name": "firstName", "type": "name", "required": True},
+        {"name": "email", "type": "email", "required": True, "unique": True},
+        {"name": "age", "type": "integer", "min": 18, "max": 120},
+        {"name": "role", "type": "enum", "values": ["admin", "user", "guest"]}
+    ]
+}
+
+data = await data_agent.generate_data(schema)
+# Produces:
+# [
+#   {"firstName": "John Doe", "email": "john.doe.1234@example.com", "age": 34, "role": "user"},
+#   ...
+# ]
+```
+
+**2. Relationship-Based Generation**:
+```python
+# Parent-child relationship
+account_data = await data_agent.generate_data({
+    "entity": "Account",
+    "count": 1
+})
+
+contact_data = await data_agent.generate_data({
+    "entity": "Contact",
+    "count": 3,
+    "relationships": [
+        {"parent": "Account", "parent_id": account_data.records[0]["id"]}
+    ]
+})
+```
+
+**3. Constraint-Based Generation**:
+```python
+# Generate data matching complex constraints
+opportunity_data = await data_agent.generate_data({
+    "entity": "Opportunity",
+    "constraints": {
+        "Amount": {"min": 10000, "max": 1000000},
+        "StageName": {"enum": ["Prospecting", "Qualification", "Closed Won"]},
+        "CloseDate": {"after": "2025-01-01", "before": "2025-12-31"},
+        "Probability": {"matches_stage": True}  # AI figures out logic
+    }
+})
+```
+
+---
+
+## 6. Framework Components
+
+### 6.1 Directory Structure
+
+```
+ai-test-framework/
+│
+├── agents/
+│   ├── __init__.py
+│   ├── base_agent.py              # Base agent class
+│   ├── web_agent.py               # Web automation agent
+│   ├── api_agent.py               # API automation agent
+│   ├── salesforce_agent.py        # Salesforce agent
+│   ├── data_agent.py              # Test data agent
+│   └── mcp_client.py              # MCP client for agents
+│
+├── mcp_server/
+│   ├── __init__.py
+│   ├── playwright_server.py       # Playwright MCP server
+│   ├── api_server.py              # API testing MCP server
+│   └── salesforce_server.py       # Salesforce MCP server
+│
+├── self_healing/
+│   ├── __init__.py
+│   ├── healing_engine.py          # Self-healing logic
+│   ├── element_repository.py      # Element storage
+│   └── analysis.py                # Failure analysis
+│
+├── data_management/
+│   ├── __init__.py
+│   ├── generators.py              # Data generators
+│   ├── validators.py              # Data validators
+│   └── cleanup.py                 # Cleanup scripts
+│
+├── orchestrator/
+│   ├── __init__.py
+│   ├── orchestrator.py            # Main orchestrator
+│   ├── scenario_parser.py         # Parse test scenarios
+│   └── executor.py                # Test executor
+│
+├── plugins/
+│   ├── __init__.py
+│   ├── mainframe_plugin.py        # Mainframe support
+│   ├── etl_plugin.py              # ETL testing
+│   └── thick_client_plugin.py    # Desktop app testing
+│
+├── reporting/
+│   ├── __init__.py
+│   ├── html_reporter.py           # HTML reports
+│   ├── junit_reporter.py          # JUnit XML
+│   └── dashboard.py               # Real-time dashboard
+│
+├── config/
+│   ├── agents.yaml                # Agent configurations
+│   ├── environments.yaml          # Environment settings
+│   └── locators.yaml              # Predefined locators
+│
+├── tests/
+│   ├── scenarios/                 # Test scenarios
+│   ├── generated/                 # AI-generated tests
+│   └── results/                   # Test results
+│
+├── scripts/
+│   ├── setup.sh                   # Framework setup
+│   ├── run_tests.py               # Test runner
+│   └── cleanup.py                 # Cleanup utilities
+│
+├── docs/
+│   ├── architecture.md
+│   ├── agent_guide.md
+│   └── api_reference.md
+│
+├── requirements.txt               # Python dependencies
+├── pyproject.toml                 # Project config
+├── Dockerfile                     # Container definition
+├── docker-compose.yml             # Multi-service setup
+└── README.md                      # Getting started
+```
+
+### 6.2 Configuration Management
+
+**agents.yaml**:
+```yaml
+agents:
+  web_agent:
+    model: claude-sonnet-4-20250514
+    max_tokens: 4096
+    temperature: 0.1
+    tools:
+      - playwright_mcp
+    capabilities:
+      - browser_automation
+      - element_detection
+      - screenshot_analysis
+    
+  api_agent:
+    model: claude-sonnet-4-20250514
+    max_tokens: 2048
+    temperature: 0
+    tools:
+      - http_client
+    capabilities:
+      - rest_api
+      - soap_api
+      - graphql
+    
+  salesforce_agent:
+    model: claude-sonnet-4-20250514
+    max_tokens: 4096
+    temperature: 0.1
+    tools:
+      - playwright_mcp
+      - salesforce_api
+    capabilities:
+      - lightning_ui
+      - classic_ui
+      - salesforce_api
+      - soql_queries
+    
+  data_agent:
+    model: claude-sonnet-4-20250514
+    max_tokens: 8192
+    temperature: 0.7  # Higher for creative data generation
+    tools:
+      - faker
+      - schema_validator
+    capabilities:
+      - synthetic_data
+      - edge_cases
+      - relationship_handling
+
+self_healing:
+  enabled: true
+  max_retry_attempts: 3
+  confidence_threshold: 0.7
+  learning_enabled: true
+  
+reporting:
+  formats:
+    - html
+    - junit
+    - json
+  screenshots: on_failure
+  video: on_failure
+  trace: on_first_retry
+```
+
+**environments.yaml**:
+```yaml
+environments:
+  dev:
+    web_url: https://dev.example.com
+    api_url: https://api-dev.example.com
+    salesforce_url: https://test.salesforce.com
+    credentials:
+      web:
+        username: ${WEB_USER_DEV}
+        password: ${WEB_PASS_DEV}
+      salesforce:
+        username: ${SF_USER_DEV}
+        password: ${SF_PASS_DEV}
+        security_token: ${SF_TOKEN_DEV}
+    
+  staging:
+    web_url: https://staging.example.com
+    api_url: https://api-staging.example.com
+    salesforce_url: https://test.salesforce.com
+    
+  production:
+    web_url: https://example.com
+    api_url: https://api.example.com
+    salesforce_url: https://login.salesforce.com
+    read_only: true  # Prevent destructive operations
+```
+
+### 6.3 Main Framework Class
+
+```python
+# framework/ai_test_framework.py
+
+from agents import WebAgent, APIAgent, SalesforceAgent, TestDataAgent
+from orchestrator import Orchestrator
+from self_healing import SelfHealingEngine
+from mcp_server import PlaywrightMCPServer
+import asyncio
+from typing import Dict, List
+
+class AITestFramework:
+    """
+    Main framework class coordinating all components
+    """
+    
+    def __init__(self, config_path: str = "config/agents.yaml"):
+        self.config = self.load_config(config_path)
+        self.orchestrator = Orchestrator(self.config)
+        self.agents = self.initialize_agents()
+        self.mcp_servers = self.initialize_mcp_servers()
+        self.healing_engine = SelfHealingEngine()
+        
+    def initialize_agents(self) -> Dict:
+        """Initialize all AI agents"""
+        return {
+            "web": WebAgent(self.config["agents"]["web_agent"]),
+            "api": APIAgent(self.config["agents"]["api_agent"]),
+            "salesforce": SalesforceAgent(self.config["agents"]["salesforce_agent"]),
+            "data": TestDataAgent(self.config["agents"]["data_agent"])
+        }
+    
+    def initialize_mcp_servers(self) -> Dict:
+        """Start MCP servers"""
+        return {
+            "playwright": PlaywrightMCPServer(),
+            # Add other MCP servers
+        }
+    
+    async def run_test_suite(self, 
+                             scenarios: List[Dict],
+                             environment: str = "dev") -> Dict:
+        """
+        Execute a test suite across all scenarios
+        """
+        # Start MCP servers
+        await self.start_mcp_servers()
+        
+        results = []
+        
+        for scenario in scenarios:
+            print(f"Executing scenario: {scenario['name']}")
+            
+            try:
+                result = await self.orchestrator.execute_scenario(
+                    scenario=scenario,
+                    agents=self.agents,
+                    environment=environment,
+                    healing_engine=self.healing_engine
+                )
+                results.append(result)
+                
+            except Exception as e:
+                print(f"Scenario failed: {e}")
+                results.append({
+                    "scenario": scenario["name"],
+                    "status": "error",
+                    "error": str(e)
+                })
+        
+        # Cleanup
+        await self.stop_mcp_servers()
+        
+        # Generate report
+        report = self.generate_report(results)
+        
+        return report
+    
+    async def start_mcp_servers(self):
+        """Start all MCP servers"""
+        tasks = [
+            server.start() 
+            for server in self.mcp_servers.values()
+        ]
+        await asyncio.gather(*tasks)
+    
+    async def stop_mcp_servers(self):
+        """Stop all MCP servers"""
+        tasks = [
+            server.stop() 
+            for server in self.mcp_servers.values()
+        ]
+        await asyncio.gather(*tasks)
+    
+    def generate_report(self, results: List[Dict]) -> Dict:
+        """Generate test execution report"""
+        total = len(results)
+        passed = len([r for r in results if r.get("status") == "passed"])
+        failed = len([r for r in results if r.get("status") == "failed"])
+        errors = len([r for r in results if r.get("status") == "error"])
+        
+        return {
+            "summary": {
+                "total": total,
+                "passed": passed,
+                "failed": failed,
+                "errors": errors,
+                "pass_rate": (passed / total * 100) if total > 0 else 0
+            },
+            "results": results,
+            "healing_stats": self.healing_engine.generate_healing_report()
+        }
+    
+    def load_config(self, path: str) -> Dict:
+        """Load configuration from YAML"""
+        import yaml
+        with open(path) as f:
+            return yaml.safe_load(f)
+
+# Usage example
+async def main():
+    framework = AITestFramework()
+    
+    scenarios = [
+        {
+            "name": "User Registration Flow",
+            "type": "web",
+            "steps": [
+                {"action": "navigate", "url": "https://app.example.com/register"},
+                {"action": "fill", "field": "email", "value": "generated"},
+                {"action": "fill", "field": "password", "value": "generated"},
+                {"action": "click", "element": "Sign Up button"},
+                {"action": "verify", "condition": "success message appears"}
+            ],
+            "data_requirements": {
+                "entity": "User",
+                "fields": ["email", "password"]
+            }
+        },
+        # More scenarios...
+    ]
+    
+    report = await framework.run_test_suite(scenarios, environment="dev")
+    
+    print(f"Test Suite Complete: {report['summary']['pass_rate']:.1f}% passed")
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+---
+
+## 7. Portability & Extensibility
+
+### 7.1 Plugin Architecture
+
+**Base Plugin Interface**:
+```python
+# plugins/base_plugin.py
+
+from abc import ABC, abstractmethod
+from typing import Dict, Any
+
+class TestAutomationPlugin(ABC):
+    """
+    Base class for framework plugins
+    """
+    
+    @abstractmethod
+    def get_plugin_info(self) -> Dict:
+        """Return plugin metadata"""
+        pass
+    
+    @abstractmethod
+    async def initialize(self, config: Dict) -> bool:
+        """Initialize plugin with configuration"""
+        pass
+    
+    @abstractmethod
+    async def execute_action(self, action: Dict) -> Dict:
+        """Execute a test action"""
+        pass
+    
+    @abstractmethod
+    async def cleanup(self) -> bool:
+        """Cleanup resources"""
+        pass
+    
+    @abstractmethod
+    def get_supported_actions(self) -> list:
+        """Return list of supported action types"""
+        pass
+```
+
+**Example: Mainframe Plugin**:
+```python
+# plugins/mainframe_plugin.py
+
+from plugins.base_plugin import TestAutomationPlugin
+from py3270 import Emulator
+
+class MainframePlugin(TestAutomationPlugin):
+    """
+    Plugin for mainframe (3270) automation
+    """
+    
+    def __init__(self):
+        self.emulator = None
+        self.config = {}
+    
+    def get_plugin_info(self) -> Dict:
+        return {
+            "name": "Mainframe Automation",
+            "version": "1.0.0",
+            "supported_protocols": ["TN3270", "TN3270E"],
+            "description": "Automate mainframe applications via 3270 emulation"
+        }
+    
+    async def initialize(self, config: Dict) -> bool:
+        """Connect to mainframe"""
+        self.config = config
+        self.emulator = Emulator(visible=config.get("visible", False))
+        self.emulator.connect(config["host"])
+        return self.emulator.is_connected()
+    
+    async def execute_action(self, action: Dict) -> Dict:
+        """Execute mainframe action"""
+        action_type = action["type"]
+        
+        if action_type == "send_text":
+            self.emulator.send_string(action["text"], action.get("row", 1), action.get("col", 1))
+            return {"status": "success"}
+        
+        elif action_type == "send_key":
+            self.emulator.send_enter()  # or other keys
+            return {"status": "success"}
+        
+        elif action_type == "wait_for_text":
+            # Wait for specific text on screen
+            self.emulator.wait_for_field()
+            screen_text = self.emulator.string_get(1, 1, 80)
+            return {
+                "status": "success" if action["text"] in screen_text else "failure",
+                "screen_content": screen_text
+            }
+        
+        elif action_type == "screenshot":
+            # Capture screen
+            screen = self.emulator.screen_get()
+            return {"status": "success", "screen": screen}
+    
+    async def cleanup(self) -> bool:
+        """Disconnect from mainframe"""
+        if self.emulator:
+            self.emulator.terminate()
+        return True
+    
+    def get_supported_actions(self) -> list:
+        return [
+            "send_text",
+            "send_key",
+            "wait_for_text",
+            "screenshot",
+            "navigate_menu"
+        ]
+```
+
+**Example: ETL Testing Plugin**:
+```python
+# plugins/etl_plugin.py
+
+from plugins.base_plugin import TestAutomationPlugin
+import pandas as pd
+from sqlalchemy import create_engine
+
+class ETLTestingPlugin(TestAutomationPlugin):
+    """
+    Plugin for ETL (Extract, Transform, Load) testing
+    """
+    
+    def __init__(self):
+        self.source_engine = None
+        self.target_engine = None
+    
+    def get_plugin_info(self) -> Dict:
+        return {
+            "name": "ETL Testing",
+            "version": "1.0.0",
+            "capabilities": [
+                "data_validation",
+                "row_count_comparison",
+                "schema_validation",
+                "data_quality_checks"
+            ]
+        }
+    
+    async def initialize(self, config: Dict) -> bool:
+        """Connect to source and target databases"""
+        self.source_engine = create_engine(config["source_db_url"])
+        self.target_engine = create_engine(config["target_db_url"])
+        return True
+    
+    async def execute_action(self, action: Dict) -> Dict:
+        """Execute ETL validation action"""
+        action_type = action["type"]
+        
+        if action_type == "compare_row_counts":
+            source_query = action["source_query"]
+            target_query = action["target_query"]
+            
+            source_df = pd.read_sql(source_query, self.source_engine)
+            target_df = pd.read_sql(target_query, self.target_engine)
+            
+            return {
+                "status": "passed" if len(source_df) == len(target_df) else "failed",
+                "source_count": len(source_df),
+                "target_count": len(target_df)
+            }
+        
+        elif action_type == "validate_data_quality":
+            # Check for nulls, duplicates, data types
+            query = action["query"]
+            df = pd.read_sql(query, self.target_engine)
+            
+            quality_report = {
+                "null_counts": df.isnull().sum().to_dict(),
+                "duplicate_count": df.duplicated().sum(),
+                "data_types": df.dtypes.to_dict()
+            }
+            
+            return {
+                "status": "passed",
+                "quality_report": quality_report
+            }
+        
+        elif action_type == "compare_schemas":
+            # Compare table schemas
+            source_table = action["source_table"]
+            target_table = action["target_table"]
+            
+            # Get schema info
+            source_schema = self.get_table_schema(self.source_engine, source_table)
+            target_schema = self.get_table_schema(self.target_engine, target_table)
+            
+            differences = self.find_schema_differences(source_schema, target_schema)
+            
+            return {
+                "status": "passed" if not differences else "failed",
+                "differences": differences
+            }
+    
+    def get_table_schema(self, engine, table_name):
+        """Get table schema information"""
+        query = f"""
+        SELECT column_name, data_type, is_nullable
+        FROM information_schema.columns
+        WHERE table_name = '{table_name}'
+        """
+        return pd.read_sql(query, engine)
+    
+    def find_schema_differences(self, source_schema, target_schema):
+        """Find differences between schemas"""
+        # Implementation
+        pass
+    
+    async def cleanup(self) -> bool:
+        """Close database connections"""
+        if self.source_engine:
+            self.source_engine.dispose()
+        if self.target_engine:
+            self.target_engine.dispose()
+        return True
+    
+    def get_supported_actions(self) -> list:
+        return [
+            "compare_row_counts",
+            "validate_data_quality",
+            "compare_schemas",
+            "check_transformations",
+            "validate_incremental_load"
+        ]
+```
+
+### 7.2 Plugin Registration
+
+```python
+# plugins/plugin_manager.py
+
+class PluginManager:
+    """
+    Manages framework plugins
+    """
+    
+    def __init__(self):
+        self.plugins: Dict[str, TestAutomationPlugin] = {}
+    
+    def register_plugin(self, name: str, plugin: TestAutomationPlugin):
+        """Register a new plugin"""
+        self.plugins[name] = plugin
+        print(f"Registered plugin: {plugin.get_plugin_info()['name']}")
+    
+    async def initialize_all(self, configs: Dict):
+        """Initialize all registered plugins"""
+        for name, plugin in self.plugins.items():
+            config = configs.get(name, {})
+            await plugin.initialize(config)
+    
+    async def execute_plugin_action(self, 
+                                     plugin_name: str, 
+                                     action: Dict) -> Dict:
+        """Execute action using specific plugin"""
+        if plugin_name not in self.plugins:
+            raise ValueError(f"Plugin not found: {plugin_name}")
+        
+        return await self.plugins[plugin_name].execute_action(action)
+    
+    def get_available_plugins(self) -> List[Dict]:
+        """List all available plugins"""
+        return [
+            plugin.get_plugin_info() 
+            for plugin in self.plugins.values()
+        ]
+
+# Usage
+plugin_manager = PluginManager()
+plugin_manager.register_plugin("mainframe", MainframePlugin())
+plugin_manager.register_plugin("etl", ETLTestingPlugin())
+plugin_manager.register_plugin("thick_client", ThickClientPlugin())
+```
+
+---
+
+## 8. Implementation Roadmap
+
+### Phase 1: Foundation (Weeks 1-4)
+
+**Week 1-2: Core Infrastructure**
+- Set up project structure
+- Implement base agent class
+- Create Playwright MCP server
+- Establish Claude API integration
+- Build configuration management
+
+**Week 3-4: Agent Development**
+- Implement Web Automation Agent
+- Implement API Automation Agent
+- Create agent orchestrator
+- Build basic test execution flow
+
+**Deliverables:**
+- Working web and API agents
+- MCP server running Playwright
+- Basic test scenarios executing
+
+### Phase 2: Intelligence Layer (Weeks 5-8)
+
+**Week 5-6: Self-Healing**
+- Build element repository
+- Implement healing engine
+- Create AI-powered element analysis
+- Add failure pattern detection
+
+**Week 7-8: Test Data Management**
+- Implement Data Agent
+- Build synthetic data generators
+- Create cleanup mechanisms
+- Add relationship handling
+
+**Deliverables:**
+- Self-healing tests
+- Automated test data generation
+- Complete 4-agent system
+
+### Phase 3: Salesforce & Specialization (Weeks 9-12)
+
+**Week 9-10: Salesforce Agent**
+- Implement Salesforce-specific logic
+- Handle Lightning components
+- Integrate Salesforce APIs
+- Add SOQL query support
+
+**Week 11-12: Optimization**
+- Parallel execution
+- Performance tuning
+- Enhanced reporting
+- Error handling improvements
+
+**Deliverables:**
+- Full Salesforce automation
+- Optimized framework
+- Comprehensive reporting
+
+### Phase 4: Extensibility (Weeks 13-16)
+
+**Week 13-14: Plugin System**
+- Design plugin architecture
+- Create plugin manager
+- Build example plugins (mainframe, ETL)
+- Document plugin development
+
+**Week 15-16: Portability**
+- Containerization (Docker)
+- CI/CD integration
+- Cloud deployment options
+- Documentation completion
+
+**Deliverables:**
+- Plugin ecosystem
+- Portable, containerized framework
+- Production-ready system
+
+---
+
+## 9. Technical Specifications
+
+### 9.1 Technology Stack
+
+**Core Technologies:**
+- **Language**: Python 3.11+
+- **AI**: Anthropic Claude API (Sonnet 4)
+- **Browser Automation**: Playwright (async API)
+- **API Testing**: httpx, requests
+- **Salesforce**: simple-salesforce, Playwright
+- **Data Generation**: Faker, factory_boy
+- **Database**: SQLAlchemy (repository), SQLite/PostgreSQL
+- **Configuration**: PyYAML, pydantic
+- **MCP**: anthropic-sdk-python with MCP support
+
+**Supporting Libraries:**
+```python
+# requirements.txt
+
+anthropic>=0.40.0
+playwright>=1.48.0
+httpx>=0.27.0
+requests>=2.31.0
+simple-salesforce>=1.12.6
+faker>=26.0.0
+factory-boy>=3.3.0
+sqlalchemy>=2.0.0
+pyyaml>=6.0.1
+pydantic>=2.9.0
+pandas>=2.2.0
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
+python-dotenv>=1.0.0
+jinja2>=3.1.4  # For report templates
+beautifulsoup4>=4.12.3
+lxml>=5.3.0
+```
+
+### 9.2 Performance Requirements
+
+- **Test Execution**: < 5 minutes for 100 test steps
+- **Self-Healing**: < 10 seconds per healing attempt
+- **Data Generation**: < 2 seconds for 1000 records
+- **MCP Response Time**: < 500ms per tool call
+- **Parallel Execution**: Support for 10+ concurrent scenarios
+
+### 9.3 Scalability Design
+
+**Horizontal Scaling:**
+```python
+# Distributed execution using Celery
+
+from celery import Celery
+
+app = Celery('framework', broker='redis://localhost:6379')
+
+@app.task
+def execute_scenario_task(scenario_id: str, environment: str):
+    """Execute scenario in distributed worker"""
+    framework = AITestFramework()
+    return framework.run_test_suite([scenario_id], environment)
+
+# Queue multiple scenarios
+from celery import group
+
+job = group([
+    execute_scenario_task.s(scenario_id, "dev")
+    for scenario_id in scenario_ids
+])
+
+result = job.apply_async()
+```
+
+**Cloud Deployment:**
+```yaml
+# docker-compose.yml
+
+version: '3.8'
+
+services:
+  framework:
+    build: .
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    volumes:
+      - ./tests:/app/tests
+      - ./results:/app/results
+    depends_on:
+      - redis
+      - postgres
+  
+  redis:
+    image: redis:alpine
+  
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: test_framework
+      POSTGRES_USER: framework
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+  
+  worker:
+    build: .
+    command: celery -A framework worker --loglevel=info
+    depends_on:
+      - redis
+```
+
+---
+
+## 10. Best Practices & Patterns
+
+### 10.1 Agent Communication Patterns
+
+**1. Request-Response Pattern**:
+```python
+# Synchronous action execution
+response = await agent.execute_action({
+    "type": "click",
+    "locator": "button[name='submit']"
+})
+```
+
+**2. Event-Driven Pattern**:
+```python
+# Subscribe to agent events
+agent.on("step_completed", handle_step_completion)
+agent.on("healing_triggered", handle_healing_event)
+```
+
+**3. Pipeline Pattern**:
+```python
+# Chain multiple agents
+result = await (
+    data_agent.generate_data(schema)
+    .then(lambda data: api_agent.create_records(data))
+    .then(lambda ids: web_agent.verify_ui(ids))
+    .execute()
+)
+```
+
+### 10.2 Error Handling Strategy
+
+```python
+class FrameworkError(Exception):
+    """Base exception for framework errors"""
+    pass
+
+class ElementNotFoundError(FrameworkError):
+    """Element could not be located"""
+    def __init__(self, locator, context):
+        self.locator = locator
+        self.context = context
+        super().__init__(f"Element not found: {locator}")
+
+class HealingFailedError(FrameworkError):
+    """Self-healing could not repair the test"""
+    def __init__(self, original_error, healing_attempts):
+        self.original_error = original_error
+        self.healing_attempts = healing_attempts
+        super().__init__(f"Healing failed after {healing_attempts} attempts")
+
+# Usage with retry logic
+from tenacity import retry, stop_after_attempt, wait_exponential
+
+@retry(
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(multiplier=1, min=2, max=10)
+)
+async def execute_with_retry(agent, action):
+    try:
+        return await agent.execute_action(action)
+    except ElementNotFoundError as e:
+        # Trigger healing
+        healed = await healing_engine.heal_element(e.context)
+        if healed:
+            action["locator"] = healed
+            return await agent.execute_action(action)
+        raise HealingFailedError(e, 1)
+```
+
+### 10.3 Logging & Observability
+
+```python
+import logging
+import structlog
+from datetime import datetime
+
+# Structured logging
+logger = structlog.get_logger()
+
+class FrameworkLogger:
+    """Centralized logging for framework"""
+    
+    @staticmethod
+    def log_agent_action(agent_name, action, result):
+        logger.info(
+            "agent_action",
+            agent=agent_name,
+            action_type=action["type"],
+            status=result["status"],
+            duration_ms=result.get("duration_ms"),
+            timestamp=datetime.now().isoformat()
+        )
+    
+    @staticmethod
+    def log_healing_event(original_locator, healed_locator, confidence):
+        logger.warning(
+            "self_healing",
+            original=original_locator,
+            healed=healed_locator,
+            confidence=confidence,
+            timestamp=datetime.now().isoformat()
+        )
+    
+    @staticmethod
+    def log_test_result(scenario_name, status, duration, steps):
+        logger.info(
+            "test_completed",
+            scenario=scenario_name,
+            status=status,
+            duration_sec=duration,
+            total_steps=steps,
+            timestamp=datetime.now().isoformat()
+        )
+```
+
+### 10.4 Security Considerations
+
+**1. Credential Management**:
+```python
+from cryptography.fernet import Fernet
+import os
+
+class SecureCredentialStore:
+    """Encrypted credential storage"""
+    
+    def __init__(self):
+        # Load encryption key from environment
+        key = os.getenv("ENCRYPTION_KEY").encode()
+        self.cipher = Fernet(key)
+    
+    def store_credential(self, name: str, value: str):
+        encrypted = self.cipher.encrypt(value.encode())
+        # Store in secure vault (e.g., AWS Secrets Manager, HashiCorp Vault)
+        
+    def retrieve_credential(self, name: str) -> str:
+        # Retrieve from vault
+        encrypted = self.get_from_vault(name)
+        return self.cipher.decrypt(encrypted).decode()
+```
+
+**2. API Key Rotation**:
+```python
+class APIKeyManager:
+    """Manages API key rotation"""
+    
+    def __init__(self):
+        self.current_key_index = 0
+        self.api_keys = self.load_keys_from_vault()
+    
+    def get_active_key(self) -> str:
+        return self.api_keys[self.current_key_index]
+    
+    def rotate_key(self):
+        self.current_key_index = (self.current_key_index + 1) % len(self.api_keys)
+```
+
+**3. Sanitization**:
+```python
+def sanitize_test_data(data: Dict) -> Dict:
+    """Remove sensitive data from test outputs"""
+    sensitive_fields = ["password", "api_key", "token", "ssn", "credit_card"]
+    
+    sanitized = data.copy()
+    for field in sensitive_fields:
+        if field in sanitized:
+            sanitized[field] = "***REDACTED***"
+    
+    return sanitized
+```
+
+---
+
+## 11. Success Metrics & KPIs
+
+### Framework Effectiveness Metrics
+
+1. **Test Coverage**: % of application features covered
+2. **Self-Healing Success Rate**: % of failures auto-repaired
+3. **Test Execution Speed**: Average time per test scenario
+4. **False Positive Rate**: % of failed tests that shouldn't have failed
+5. **AI Accuracy**: % of correctly identified elements/actions
+6. **Data Generation Quality**: % of valid synthetic data
+
+### Sample Dashboard
+
+```python
+{
+    "period": "Last 7 Days",
+    "metrics": {
+        "tests_executed": 1523,
+        "pass_rate": 94.2,
+        "self_healing_triggered": 47,
+        "healing_success_rate": 89.4,
+        "avg_execution_time_sec": 12.5,
+        "data_generated_records": 15420,
+        "ai_api_calls": 3104,
+        "cost_usd": 42.15
+    },
+    "top_failures": [
+        {"reason": "Timeout waiting for element", "count": 12},
+        {"reason": "API rate limit exceeded", "count": 8}
+    ]
+}
+```
+
+---
+
+## 12. Getting Started Guide
+
+### Quick Start
+
+```bash
+# 1. Clone repository
+git clone https://github.com/yourorg/ai-test-framework.git
+cd ai-test-framework
+
+# 2. Install dependencies
+pip install -r requirements.txt
+playwright install
+
+# 3. Set environment variables
+export ANTHROPIC_API_KEY="your-api-key"
+export SALESFORCE_USERNAME="your-username"
+export SALESFORCE_PASSWORD="your-password"
+
+# 4. Initialize framework
+python scripts/setup.py
+
+# 5. Run sample test
+python scripts/run_tests.py --scenario scenarios/sample_web_test.yaml
+
+# 6. View results
+open results/latest/report.html
+```
+
+### Creating Your First Test
+
+```yaml
+# tests/scenarios/my_first_test.yaml
+
+name: "Login and Create Record"
+description: "Test user login and record creation"
+type: web
+environment: dev
+
+steps:
+  - description: "Navigate to login page"
+    action: navigate
+    url: "${WEB_URL}/login"
+  
+  - description: "Enter credentials"
+    agent: web_agent
+    actions:
+      - fill:
+          field: "username"
+          value: "${USERNAME}"
+      - fill:
+          field: "password"
+          value: "${PASSWORD}"
+      - click:
+          element: "Login button"
+  
+  - description: "Verify dashboard loads"
+    action: verify
+    condition: "Dashboard header is visible"
+  
+  - description: "Create new record"
+    agent: data_agent
+    generate:
+      entity: "Account"
+      count: 1
+  
+  - description: "Navigate to create form"
+    agent: web_agent
+    action: click
+    element: "New Account button"
+  
+  - description: "Fill form with generated data"
+    agent: web_agent
+    use_data: true
+  
+  - description: "Submit form"
+    agent: web_agent
+    action: click
+    element: "Save button"
+  
+  - description: "Verify record created"
+    agent: web_agent
+    action: verify
+    condition: "Success message appears"
+
+assertions:
+  - "Record ID is captured"
+  - "Record appears in list view"
+
+cleanup:
+  - delete_generated_data: true
+```
+
+Run it:
+```bash
+python scripts/run_tests.py --scenario tests/scenarios/my_first_test.yaml
+```
+
+---
+
+## Summary
+
+This AI-powered test automation framework provides:
+
+✅ **Multi-Agent Architecture**: Specialized agents for web, API, Salesforce, and data
+✅ **Playwright MCP Integration**: Direct browser/API control via Claude
+✅ **Self-Healing**: AI-powered element repair and test recovery
+✅ **Synthetic Data**: Intelligent test data generation
+✅ **Extensible**: Plugin system for mainframe, ETL, thick clients
+✅ **Portable**: Containerized, cloud-ready
+✅ **Scalable**: Distributed execution support
+
+**Next Steps:**
+1. Set up development environment
+2. Implement Phase 1 (Foundation)
+3. Build out agents incrementally
+4. Add self-healing and data management
+5. Create plugins for specific needs
+6. Deploy and scale
+
+This framework represents the future of test automation: intelligent, adaptive, and truly autonomous.

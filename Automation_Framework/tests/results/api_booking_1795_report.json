@@ -1,0 +1,19 @@
+{
+  "run_at": "2026-02-03T02:49:26.816292Z",
+  "booking_id": 1795,
+  "expected_first": "Goku",
+  "status": "FAIL",
+  "response": {
+    "firstname": "FirstName_0145",
+    "lastname": "SecondName_0554",
+    "totalprice": 150,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2026-01-24",
+      "checkout": "2026-01-25"
+    },
+    "additionalneeds": "None"
+  },
+  "actual_first": "FirstName_0145",
+  "message": "First name did not match (actual: FirstName_0145)"
+}

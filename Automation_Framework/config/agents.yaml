@@ -1,0 +1,17 @@
+agents:
+  web_agent:
+  api_agent:
+  salesforce_agent:
+  data_agent:
+self_healing:
+  enabled: true
+  max_retry_attempts: 3
+  confidence_threshold: 0.7
+  learning_enabled: true
+reporting:
+  formats:
+    - html
+    - json
+  screenshots: on_failure
+  video: on_failure
+  trace: on_first_retry

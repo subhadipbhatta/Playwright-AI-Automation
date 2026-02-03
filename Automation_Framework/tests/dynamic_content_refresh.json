@@ -1,0 +1,6 @@
+{
+  "description": "Dynamic content refresh scenario (minimal)",
+  "url": "https://the-internet.herokuapp.com/dynamic_content",
+  "attempts": 2,
+  "notes": "Minimal scenario to enable run_dynamic_content_test.py - the runner implements the flow itself."
+}

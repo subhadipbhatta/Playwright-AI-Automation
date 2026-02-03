@@ -1,0 +1,19 @@
+{
+  "url": "https://restful-booker.herokuapp.com/booking/43",
+  "expected_firstname": "Jim",
+  "timestamp": "2026-02-03T17:44:53.019249Z",
+  "http_status": 200,
+  "response": {
+    "firstname": "Jane",
+    "lastname": "Doe",
+    "totalprice": 111,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2018-01-01",
+      "checkout": "2019-01-01"
+    },
+    "additionalneeds": "Extra pillows please"
+  },
+  "status": "FAIL",
+  "message": "Firstname did not match. Found: Jane"
+}

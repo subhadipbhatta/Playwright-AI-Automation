@@ -1,0 +1,26 @@
+URL: login.salesforce.com
+
+Steps:
+1. Login to Salesforce Health Cloud with username "Subhadip.bhattacharyya-k8q4@force.com" and password "Test@1234"
+2. Navigate to Accounts/Patients list
+3. Click New button to create patient
+4. Select Person Account type
+5. Enter first name "John" and last name "Doe"
+6. Enter email "john.doe@example.com"
+7. Enter phone "555-0100"
+8. Enter street address "123 Main St"
+9. Enter city "New York" 
+10. Save patient account
+11. Verify patient "John Doe" appears in accounts list
+12. Search for "John Doe" in patient list
+13. Open John Doe patient record
+14. Click to create Care Plan
+15. Enter care plan name "Post-Surgery Recovery"
+16. Add care activity "Physical Therapy - 3x/week"
+17. Add care activity "Medication Management"
+18. Set care plan status to "Active"
+19. Save care plan
+20. Verify care plan appears in patient's record
+21. Navigate back to home dashboard
+22. Verify patient John Doe appears in recent records
+23. Verify care plan is listed in active care plans widget

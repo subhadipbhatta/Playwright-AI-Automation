@@ -1,0 +1,174 @@
+{
+  "description": "ParaBank user registration and fund transfer validation",
+  "data_requirements": {},
+  "steps": [
+    {
+      "description": "Navigate to ParaBank home page",
+      "action": "navigate",
+      "target": "https://parabank.parasoft.com/parabank/index.htm?ConnType=JDBC",
+      "selector": "css",
+      "selector_value": "body"
+    },
+    {
+      "description": "Click Register link",
+      "action": "click",
+      "selector": "css",
+      "selector_value": "#loginPanel a[href*='register']"
+    },
+    {
+      "description": "Fill registration form",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.firstName']",
+      "value": "TestUser"
+    },
+    {
+      "description": "Fill registration form (last name)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.lastName']",
+      "value": "Automation"
+    },
+    {
+      "description": "Fill registration form (address)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.address.street']",
+      "value": "123 Main St"
+    },
+    {
+      "description": "Fill registration form (city)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.address.city']",
+      "value": "TestCity"
+    },
+    {
+      "description": "Fill registration form (state)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.address.state']",
+      "value": "TS"
+    },
+    {
+      "description": "Fill registration form (zip)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.address.zipCode']",
+      "value": "12345"
+    },
+    {
+      "description": "Fill registration form (phone)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.phoneNumber']",
+      "value": "5551234567"
+    },
+    {
+      "description": "Fill registration form (ssn)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.ssn']",
+      "value": "123-45-6789"
+    },
+    {
+      "description": "Fill registration form (username)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.username']",
+      "value": "testuser1234"
+    },
+    {
+      "description": "Fill registration form (password)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.password']",
+      "value": "TestPass123"
+    },
+    {
+      "description": "Fill registration form (confirm password)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='repeatedPassword']",
+      "value": "TestPass123"
+    },
+    {
+      "description": "Submit registration form",
+      "action": "click",
+      "selector": "css",
+      "selector_value": "#customerForm input[type='submit']"
+    },
+    {
+      "description": "Verify registration success",
+      "action": "verify_text",
+      "selector": "css",
+      "selector_value": "#rightPanel .title",
+      "expected_text": "Welcome"
+    },
+    {
+      "description": "Login as new user",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#loginPanel input[name='username']",
+      "value": "testuser1234"
+    },
+    {
+      "description": "Login as new user (password)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#loginPanel input[name='password']",
+      "value": "TestPass123"
+    },
+    {
+      "description": "Click Login button",
+      "action": "click",
+      "selector": "css",
+      "selector_value": "#loginPanel input[type='submit']"
+    },
+    {
+      "description": "Navigate to Transfer Funds",
+      "action": "click",
+      "selector": "css",
+      "selector_value": "#leftPanel a[href*='transfer.htm']"
+    },
+    {
+      "description": "Fill transfer amount",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#amount",
+      "value": "100"
+    },
+    {
+      "description": "Submit transfer",
+      "action": "click",
+      "selector": "css",
+      "selector_value": "#rightPanel input[type='submit']"
+    },
+    {
+      "description": "Verify transfer success",
+      "action": "verify_text",
+      "selector": "css",
+      "selector_value": "#rightPanel .title",
+      "expected_text": "Transfer Complete!"
+    },
+    {
+      "description": "Go to Accounts Overview",
+      "action": "click",
+      "selector": "css",
+      "selector_value": "#leftPanel a[href*='overview.htm']"
+    },
+    {
+      "description": "Go to Transaction History (first account)",
+      "action": "click",
+      "selector": "css",
+      "selector_value": "#accountTable tbody tr:nth-child(1) td a"
+    },
+    {
+      "description": "Verify transaction posted",
+      "action": "verify_text",
+      "selector": "css",
+      "selector_value": "#transactionTable tbody tr td",
+      "expected_text": "Funds Transfer Sent"
+    }
+  ]
+}

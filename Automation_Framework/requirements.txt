@@ -1,0 +1,8 @@
+playwright
+mcp
+anthropic
+httpx
+requests
+simple-salesforce
+faker
+pytest

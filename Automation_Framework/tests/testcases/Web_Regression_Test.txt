@@ -1,0 +1,287 @@
+PARABANK WEB REGRESSION TEST SUITE
+=====================================
+
+Test Environment: https://parabank.parasoft.com/parabank/index.htm?ConnType=JDBC
+
+**TEST CASE 1: USER REGISTRATION AND LOGIN**
+===========================================
+
+Test Objective: Verify user can successfully register and access their account
+
+Prerequisites: 
+- Browser is open and can access the internet
+- No previous registration for the test username
+
+Test Steps:
+1. Navigate to the URL: https://parabank.parasoft.com/parabank/index.htm?ConnType=JDBC
+   Expected Result: ParaBank home page displays with "Customer Login" section
+
+2. Click on "Register" link under the login form
+   Expected Result: Registration form page opens with title "Signing up is easy!"
+
+3. Fill in the registration form with the following test data:
+   - First Name: John
+   - Last Name: Smith
+   - Address: 123 Test Street
+   - City: Boston
+   - State: MA
+   - Zip Code: 02101
+   - Phone #: 555-123-4567
+   - SSN: 123-45-6789
+   - Username: testuser123 (use timestamp to ensure uniqueness in actual test)
+   - Password: password123
+   - Confirm Password: password123
+   Expected Result: All fields accept the input data
+
+4. Click the "Register" button
+   Expected Result: Registration success page appears with message "Your account was created successfully. You are now logged in."
+   
+5. Verify user is logged in by checking:
+   - Welcome message displays "Welcome testuser123"
+   - Left navigation menu appears with Account Services
+   - User name appears as "Welcome John Smith" in the left panel
+   Print the username and password on the report
+
+**ASSERTION POINTS:**
+- Registration form accepts all valid input data
+- Success message appears after registration
+- User is automatically logged in after registration
+- Username and full name display correctly on dashboard
+- Left navigation menu is accessible
+
+**TEST CASE 2: ACCOUNT CREATION AND VERIFICATION**
+=================================================
+
+Test Objective: Verify user can create new accounts and they appear in account overview
+
+Prerequisites: User is logged in (from Test Case 1)
+
+Test Steps:
+1. Click on "Open New Account" from the left navigation menu
+   Expected Result: Open New Account page displays with account type dropdown
+
+2. Verify default settings:
+   - Account type is set to "CHECKING" 
+   - Existing account dropdown shows an account number for funding source
+   - Minimum deposit message appears
+   Expected Result: Default values are properly set
+
+3. Click "Open New Account" button with default settings
+   Expected Result: 
+   - Success message "Account Opened!" appears
+   - New account number is generated and displayed as a clickable link
+   - Congratulations message appears
+
+4. Record the new account number for later use
+
+5. Navigate to "Accounts Overview" from left navigation
+   Expected Result: Accounts Overview page shows table with both accounts (original and newly created)
+
+6. Verify both accounts appear in the overview table:
+   - Original account (e.g., 14898) with $0.00 balance
+   - Newly created account (e.g., 15009) with $0.00 balance
+   - Total shows $0.00
+
+**ASSERTION POINTS:**
+- Account creation form displays correctly with proper defaults
+- New account is successfully created with unique account number
+- Both accounts appear in Accounts Overview
+- Account balances are correctly initialized to $0.00
+- Account links are clickable
+
+**TEST CASE 3: FUND TRANSFER OPERATIONS**
+========================================
+
+Test Objective: Verify fund transfer functionality between accounts
+
+Prerequisites: 
+- User is logged in with two accounts available (from Test Cases 1 & 2)
+
+Test Steps:
+1. Click on "Transfer Funds" from the left navigation menu
+   Expected Result: Transfer Funds page displays with amount field and account dropdowns
+
+2. Verify transfer form elements:
+   - Amount field with $ prefix
+   - "From account #" dropdown with available accounts
+   - "to account #" dropdown with available accounts
+   - Transfer button
+   Expected Result: All form elements are present and functional
+
+3. Enter transfer details:
+   - Amount: 2000 (without $ sign)
+   - From account #: Select first account (e.g., 14898)
+   - To account #: Select second account (e.g., 15009)
+   Expected Result: Form accepts the input data
+
+4. Click "Transfer" button
+   Expected Result: 
+   - Transfer confirmation page appears with message "Transfer Complete!"
+   - Message shows "$2000.00 has been transferred from account #14898 to account #15009"
+   - Link to "Account Activity for more details" is provided
+
+5. Navigate to "Accounts Overview" to verify balance changes
+   Expected Result:
+   - First account (14898) shows balance of -$2000.00
+   - Second account (15009) shows balance of $2000.00
+   - Total still shows $0.00 (net zero transfer)
+
+**ASSERTION POINTS:**
+- Transfer form accepts valid input data
+- Transfer executes successfully with proper confirmation
+- Account balances update correctly after transfer
+- Transfer amount matches exactly ($2000.00)
+- Net balance remains zero for internal transfers
+
+**TEST CASE 4: TRANSACTION HISTORY VERIFICATION**
+===============================================
+
+Test Objective: Verify transaction history accurately reflects the fund transfer
+
+Prerequisites: 
+- Fund transfer completed (from Test Case 3)
+- User is still logged in
+
+Test Steps:
+1. From "Accounts Overview", click on the account link that received the transfer (15009)
+   Expected Result: Account Activity page opens for the selected account
+
+2. Verify Account Details section shows:
+   - Account Number: 15009
+   - Account Type: CHECKING
+   - Balance: $2000.00
+   - Available: $2000.00
+   Expected Result: All account details display correctly
+
+3. Verify Account Activity section shows:
+   - Transaction table with Date, Transaction, Debit(-), Credit(+) columns
+   - "Funds Transfer Received" transaction entry
+   - Date shows current date (02-02-2026)
+   - Credit amount shows $2000.00
+   Expected Result: Transaction history accurately reflects the transfer
+   Capture the amount and print on the log
+
+4. Click on the "Funds Transfer Received" link to view transaction details
+   Expected Result: Transaction detail page opens (if available)
+
+5. Navigate back to "Accounts Overview" and click on the source account (14898)
+   Expected Result: Account should show corresponding debit transaction
+
+**ASSERTION POINTS:**
+- Account details display correctly after transaction
+- Transaction history shows the exact transfer amount
+- Transaction date is accurate
+- Transaction type is correctly labeled
+- Both credit and debit sides of transaction are recorded
+
+**TEST CASE 5: NAVIGATION MENU VERIFICATION**
+============================================
+
+Test Objective: Verify all left navigation menu options are functional
+
+Prerequisites: User is logged in
+
+Test Steps:
+1. Test "Accounts Overview" navigation
+   - Click on "Accounts Overview"
+   - Expected Result: Page loads showing account summary table
+
+2. Test "Open New Account" navigation  
+   - Click on "Open New Account"
+   - Expected Result: Page loads with account type selection form
+
+3. Test "Transfer Funds" navigation
+   - Click on "Transfer Funds" 
+   - Expected Result: Page loads with transfer amount and account selection form
+
+4. Test "Bill Pay" navigation
+   - Click on "Bill Pay"
+   - Expected Result: Page loads with payee information form including:
+     * Payee Name, Address, City, State, Zip Code, Phone # fields
+     * Account # and Verify Account # fields
+     * Amount field
+     * From account # dropdown
+     * Send Payment button
+
+5. Test "Find Transactions" navigation
+   - Click on "Find Transactions"
+   - Expected Result: Page loads with multiple search options:
+     * Account selection dropdown
+     * Find by Transaction ID
+     * Find by Date (MM-DD-YYYY format)
+     * Find by Date Range
+     * Find by Amount
+     * Multiple "Find Transactions" buttons for each search type
+
+6. Test "Update Contact Info" navigation
+   - Click on "Update Contact Info"
+   - Expected Result: Page loads with user profile update form
+
+7. Test "Request Loan" navigation
+   - Click on "Request Loan"
+   - Expected Result: Page loads with loan application form
+
+**ASSERTION POINTS:**
+- All navigation links are functional and clickable
+- Each page loads completely without errors
+- Page titles match the navigation selection
+- Forms contain appropriate fields for their function
+- No broken links or 404 errors occur
+
+**TEST CASE 6: END-TO-END VALIDATION SCENARIO**
+==============================================
+
+Test Objective: Complete workflow validation combining all major functions
+
+Prerequisites: Fresh browser session (logout and restart)
+
+Test Steps:
+1. Navigate to Parabank URL and register a new user (use unique username)
+   Print the username and password in the test report
+
+2. Create a new account using "Open New Account" 
+   Verify new account number is created and record it
+
+3. Perform a $2000 transfer from first account to second account
+   Note: If dropdown next to "to account #" is not clickable, please hard click on it and search for the dropdown option on the screen
+   Post that, select any value other than the first item in dropdown and proceed
+
+4. Navigate to "Accounts Overview"
+   Verify account balances reflect the transfer
+
+5. Click on the newly created account link
+   Verify the $2000 transfer appears in transaction history
+
+6. Test Result Validation:
+   - If transaction shows $2000.00 credit: PASS - Print "Transfer of $2000.00 confirmed"
+   - If transaction amount differs or is missing: FAIL - Print actual amount found or "Transaction not found"
+
+**FINAL ASSERTION POINTS:**
+- Complete user registration and login workflow
+- Account creation and management functionality  
+- Fund transfer operations with proper validation
+- Transaction history accuracy and persistence
+- Navigation functionality across all menu options
+
+**TEST DATA GUIDELINES:**
+========================
+- Use randomized but valid data for registration (names, addresses, phone numbers)
+- Ensure usernames are unique to avoid conflicts
+- Use realistic but test-specific financial amounts
+- Validate all currency amounts display with proper formatting ($X,XXX.XX)
+- Record all account numbers and transaction IDs for audit trail
+
+**EXPECTED OUTCOMES:**
+====================
+All test cases should PASS with:
+- Successful user registration and authentication
+- Proper account creation and management
+- Accurate fund transfers with correct balance updates
+- Complete transaction history tracking
+- Functional navigation across all application features
+
+Any failures should be documented with:
+- Specific step where failure occurred
+- Expected vs actual results
+- Screenshots of error states
+- Account numbers and transaction details involved

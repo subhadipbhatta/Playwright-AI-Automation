@@ -1,0 +1,9 @@
+I would like to build a test automation framework based on python and playwright MCP. 
+The test automation framework should be able to automate any web, API and salesforce based test apps.
+Following are the key features:
+    It should build 3 AI agents - 1 for Web Automation, 1 for API Automation and 1 for salesforce app automation
+    There should be another agent to dynamically handle the test data management and create synthetic data as needed
+    All the agents should be connected with Playwright MCP to automate the test cases
+    The framerwork should have self healing capability where the web elements are fixed dynamically
+
+    The whole solution should be portable and should be expandible to automate and integrate other applications such as , mainframe, ETL, thick client based applications

@@ -1,0 +1,11 @@
+environments:
+  dev:
+    base_url: http://localhost:8000
+    db: sqlite:///dev.db
+  staging:
+    base_url: https://staging.example.com
+    db: sqlite:///staging.db
+  production:
+    base_url: https://prod.example.com
+    db: postgresql://user:pass@prod-db:5432/prod
+    read_only: true

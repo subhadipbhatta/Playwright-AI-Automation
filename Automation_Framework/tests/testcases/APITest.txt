@@ -1,0 +1,5 @@
+Please navigate to the URL: https://restful-booker.herokuapp.com/booking/43
+
+Validate the first name: "Jane"
+
+Also confirm the checkin and checkout dates

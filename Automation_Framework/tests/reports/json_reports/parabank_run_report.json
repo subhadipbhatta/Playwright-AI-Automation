@@ -1,0 +1,63 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "action": "navigate",
+      "url": "https://parabank.parasoft.com/parabank/register.htm",
+      "ok": true
+    },
+    {
+      "step": 2,
+      "action": "fill_registration",
+      "username": "user_nngwgt",
+      "ok": true
+    },
+    {
+      "step": 4,
+      "action": "click_register",
+      "ok": true
+    },
+    {
+      "step": 5,
+      "action": "open_new_account",
+      "ok": true
+    },
+    {
+      "step": 5.1,
+      "action": "found_new_account",
+      "account_number": "35544"
+    },
+    {
+      "step": 6,
+      "action": "view_account_and_capture",
+      "ok": true,
+      "amount": "$100.00"
+    },
+    {
+      "step": 7,
+      "action": "navigate_transfer",
+      "ok": true
+    },
+    {
+      "step": 8,
+      "action": "transfer_2000",
+      "ok": true
+    },
+    {
+      "step": 9,
+      "action": "accounts_overview",
+      "ok": true
+    },
+    {
+      "step": 11,
+      "action": "verify_transfer",
+      "ok": true,
+      "amount": "$2000"
+    }
+  ],
+  "screenshots": {
+    "step6": "/Users/Shub_Bhattacharyya/Library/CloudStorage/OneDrive-EPAM/AI/PlaywrightMCP/Automation_Framework/scripts/../tests/screenshots/parabank_step6.png",
+    "step11": "/Users/Shub_Bhattacharyya/Library/CloudStorage/OneDrive-EPAM/AI/PlaywrightMCP/Automation_Framework/scripts/../tests/screenshots/parabank_step11.png"
+  },
+  "status": "PASS"
+}

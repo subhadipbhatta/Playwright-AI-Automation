@@ -1,0 +1,23 @@
+Interactive Test Development Workflow
+
+DO NOT generate test code based on the scenario description alone
+DO execute each test step interactively using Playwright MCP tools
+DO verify each step's success before proceeding to the next
+ONLY emit the final TypeScript test after all steps are validated
+Save all generated test files in the tests/ directory
+Execute and iterate on tests until they pass successfully
+
+2. Salesforce-Specific Considerations
+Authentication & Session Management
+
+Handle Salesforce login flows (standard, SSO, OAuth)
+Manage session timeouts and re-authentication
+Store and reuse authentication state where possible
+Handle multi-factor authentication (MFA) scenarios
+
+Dynamic UI Elements
+
+Salesforce uses Lightning Web Components (LWC) with dynamic IDs
+Shadow DOM elements require special selectors
+Elements may load asynchronously with variable timing
+Page layouts can change based on user permissions and profiles

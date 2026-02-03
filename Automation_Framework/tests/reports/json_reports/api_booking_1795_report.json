@@ -1,0 +1,19 @@
+{
+  "run_at": "2026-01-30T20:28:40.205734Z",
+  "booking_id": 1795,
+  "expected_first": "Goku",
+  "status": "FAIL",
+  "response": {
+    "firstname": "Josh",
+    "lastname": "Allen",
+    "totalprice": 111,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2018-01-01",
+      "checkout": "2019-01-01"
+    },
+    "additionalneeds": "super bowls"
+  },
+  "actual_first": "Josh",
+  "message": "First name did not match (actual: Josh)"
+}

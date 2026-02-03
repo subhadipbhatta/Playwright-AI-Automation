@@ -1,0 +1,155 @@
+{
+  "description": "ParaBank user registration and fund transfer validation - new data run",
+  "data_requirements": {},
+  "steps": [
+    {
+      "description": "Navigate to ParaBank home page",
+      "action": "navigate",
+      "target": "https://parabank.parasoft.com/parabank/index.htm?ConnType=JDBC",
+      "selector": "css",
+      "selector_value": "body"
+    },
+    {
+      "description": "Click Register link",
+      "action": "click",
+      "selector": "css",
+      "selector_value": "#loginPanel a[href*='register']"
+    },
+    {
+      "description": "Fill registration form (first name)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.firstName']",
+      "value": "AutoFirst"
+    },
+    {
+      "description": "Fill registration form (last name)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.lastName']",
+      "value": "AutoLast"
+    },
+    {
+      "description": "Fill registration form (address)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.address.street']",
+      "value": "500 Automation Ave"
+    },
+    {
+      "description": "Fill registration form (city)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.address.city']",
+      "value": "Testville"
+    },
+    {
+      "description": "Fill registration form (state)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.address.state']",
+      "value": "TS"
+    },
+    {
+      "description": "Fill registration form (zip)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.address.zipCode']",
+      "value": "90210"
+    },
+    {
+      "description": "Fill registration form (phone)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.phoneNumber']",
+      "value": "5550001111"
+    },
+    {
+      "description": "Fill registration form (ssn)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.ssn']",
+      "value": "111-22-3333"
+    },
+    {
+      "description": "Fill registration form (username)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.username']",
+      "value": "autouser_run_001"
+    },
+    {
+      "description": "Fill registration form (password)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='customer.password']",
+      "value": "RunPass!2026"
+    },
+    {
+      "description": "Fill registration form (confirm password)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#customerForm input[name='repeatedPassword']",
+      "value": "RunPass!2026"
+    },
+    {
+      "description": "Submit registration form",
+      "action": "click",
+      "selector": "css",
+      "selector_value": "#customerForm input[type='submit']"
+    },
+    {
+      "description": "Verify registration success",
+      "action": "verify_text",
+      "selector": "css",
+      "selector_value": "#rightPanel .title",
+      "expected_text": "Welcome"
+    },
+    {
+      "description": "Login as new user",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#loginPanel input[name='username']",
+      "value": "autouser_run_001"
+    },
+    {
+      "description": "Login as new user (password)",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#loginPanel input[name='password']",
+      "value": "RunPass!2026"
+    },
+    {
+      "description": "Click Login button",
+      "action": "click",
+      "selector": "css",
+      "selector_value": "#loginPanel input[type='submit']"
+    },
+    {
+      "description": "Navigate to Transfer Funds",
+      "action": "click",
+      "selector": "css",
+      "selector_value": "#leftPanel a[href*='transfer.htm']"
+    },
+    {
+      "description": "Fill transfer amount",
+      "action": "fill",
+      "selector": "css",
+      "selector_value": "#amount",
+      "value": "100"
+    },
+    {
+      "description": "Submit transfer",
+      "action": "click",
+      "selector": "css",
+      "selector_value": "#rightPanel input[type='submit']"
+    },
+    {
+      "description": "Verify transfer success",
+      "action": "verify_text",
+      "selector": "css",
+      "selector_value": "#rightPanel .title",
+      "expected_text": "Transfer Complete!"
+    }
+  ]
+}

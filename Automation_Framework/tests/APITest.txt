@@ -1,0 +1,3 @@
+Please navigate to the URL: https://restful-booker.herokuapp.com/booking/1795
+
+Validate the first name: Goku

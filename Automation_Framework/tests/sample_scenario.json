@@ -1,0 +1,26 @@
+{
+  "description": "Sample web and API scenario",
+  "data_requirements": {},
+  "steps": [
+    {
+      "description": "Navigate to example.com",
+      "action": "navigate",
+      "target": "https://example.com",
+      "selector": "css",
+      "selector_value": "body"
+    },
+    {
+      "description": "Verify page contains Example Domain",
+      "action": "verify_text",
+      "selector": "css",
+      "selector_value": "h1",
+      "expected_text": "Example Domain"
+    },
+    {
+      "description": "Call FakeStore API",
+      "action": "get",
+      "url": "https://fakestoreapi.com/products/1",
+      "expected_status": 200
+    }
+  ]
+}

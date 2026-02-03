@@ -1,0 +1,4 @@
+The user registers into the application with standard details.
+Post registration, it opens a new account
+Post that it moves $100 from one account the other
+Validate to ensure the the money transferred was accurate

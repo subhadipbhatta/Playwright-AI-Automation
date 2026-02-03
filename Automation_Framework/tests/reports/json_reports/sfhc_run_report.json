@@ -1,0 +1,11 @@
+{
+  "screenshots": {
+    "login_page": "Automation_Framework/tests/screenshots/sfhc_login_page.png",
+    "step6_email": "Automation_Framework/tests/screenshots/sfhc_step6_email.png",
+    "step11_accounts": "Automation_Framework/tests/screenshots/sfhc_step11_accounts.png",
+    "after_login": "Automation_Framework/tests/screenshots/sfhc_after_login.png",
+    "accounts_3": "Automation_Framework/tests/screenshots/sfhc_accounts_attempt_3.png",
+    "post_new": "Automation_Framework/tests/screenshots/sfhc_post_new_click.png"
+  },
+  "notes": "This run attempted login and navigation steps. Salesforce MFA/SSO or org-specific domains may stop automation. Inspect screenshots for next steps."
+}
